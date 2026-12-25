@@ -6047,12 +6047,12 @@ const CAMS={'00':'대기실','01':'접수 로비','02':'컨베이어 창고','03
 const MON34=[[2,'01','img/reception.jpg',[0,0,1280,720]],[4,'02','img/bg_3-2_conveyor.png',[0,80,1536,864]],[5,'03','img/bg_3-2_conveyor.png',[450,560,600,465]],
  [6,'04','img/bg_3-2_conveyor.png',[800,60,400,310]],[7,'05','img/bg_3-2_conveyor.png',[300,370,660,510]],[8,'06','img/bg_3-3_breakroom.png',[0,80,1536,864]],
  [9,'07','img/bg_3-5_window.png',[0,80,1536,864]],[12,'08','img/bg_3-4_control.png',[0,80,1536,864]]];
-const MON34_PX={'01':'img/px/reception.png','02':'img/px/bg_3-2_conveyor.png','06':'img/px/bg_3-3_breakroom.png'};/* 카메라 전체 화면이 도트판(640×360)으로 있는 칸. ?bg=paint면 위 표의 원화 */
+const MON34_PX={'01':'img/px/reception.png','02':'img/px/bg_3-2_conveyor.png','06':'img/px/bg_3-3_breakroom.png','08':'img/px/bg_3-4_control.png'};/* 카메라 전체 화면이 도트판(640×360)으로 있는 칸. ?bg=paint면 위 표의 원화 */
 function monWall34(){const COL=[[62,195],[212,347],[365,497],[515,652],[670,805],[822,960]],ROW=[[135,240],[260,367],[385,490]],k=.5208,oy=-41.67;/* 그림(1536×1024) 좌표 → 장면 SVG(800×450) */
   return `<defs><filter id="monCam" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".25 .55 .1 0 .06  .25 .6 .12 0 .08  .25 .55 .14 0 .08  0 0 0 1 0"/><feGaussianBlur stdDeviation=".35"/></filter></defs><g pointer-events="none">`+
   MON34.map(([m,id,src,[vx,vy,vw,vh]])=>{let iw=src.includes('reception')?1280:1536,ih=src.includes('reception')?720:1024;
     if(BG_PX&&MON34_PX[id]){src=MON34_PX[id];vx=vy=0;vw=iw=640;vh=ih=360}const c=COL[(m-1)%6],r=ROW[Math.floor((m-1)/6)],x=c[0]*k,y=r[0]*k+oy,w=(c[1]-c[0])*k,h=(r[1]-r[0])*k;
-    return `<svg x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice"><g filter="url(#monCam)" opacity=".62"><image href="${src}" width="${iw}" height="${ih}"/></g></svg>`+
+    return `<svg x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice"><g filter="url(#monCam)" opacity="${BG_PX?.92:.62}"><image href="${src}" width="${iw}" height="${ih}"/></g></svg>`+
       `<text x="${(x+3).toFixed(1)}" y="${(y+h-3).toFixed(1)}" font-family="Nanum Gothic Coding" font-size="5.5" fill="#e8f0f0" opacity=".75">CAM ${id}</text>`}).join('')+`</g>`}
 function camName(id){return `CAM ${id} · ${CAMS[id]}`}
 function camTag(id,time,op=.8){const t=id?`${camName(id)} · ${time}`:time;/* 감시 화면 구석 글자: 박스 없이 글자만, 아주 약한 그림자(1px 아래 어두운 글자)로 읽히게 */
@@ -6077,7 +6077,7 @@ function pxDot(n,x,y,hd,unit=1,opt={}){const im=pxSpr(n),key=n+'|'+hd+'|'+(opt.f
   return `<rect x="${X+W*.15}" y="${Y+H-unit}" width="${W*.7}" height="${unit}" fill="#1c2123" opacity=".45"/><image href="${c.u}" x="${X}" y="${Y}" width="${W}" height="${H}" style="image-rendering:pixelated"${opt.op?` opacity="${opt.op}"`:''}/>`}
 if(BG_PX)['ch_mech','ch_obsleep'].forEach(pxSpr);
 /* 장면 배경 도트판(img/px/<장면 키>.png, 혼합 방식). 조사 칸은 Blender 3D 상자를 투영한 좌표(1280×720)로 바꾼다 */
-const PX_SLOT={'bg_3-2_conveyor':1,'bg_3-3_breakroom':1};
+const PX_SLOT={'bg_3-2_conveyor':1,'bg_3-3_breakroom':1,'bg_3-4_control':1};
 const PX_HOTSPOTS={'bg_3-3_breakroom':{wrapped:[912,213,290,412]},'bg_3-2_conveyor':{lever:[0,490,104,130],term:[1042,440,144,100],split:[355,195,295,165],blocks:[1170,336,110,166],press:[1002,138,222,246],stain:[348,476,84,40],back:[220,0,200,90],boxes:[634,76,122,136]}};/* art/spaces/sort_hall */
 /* 도트판 각성 컷 그림(같은 3D 공간, 의자가 레일을 따라 앞으로). 좌표는 800×450 = 렌더 640×360 × 1.25. 빨간 불은 CAM 00 돔(끝 벽 왼쪽 위) — 다가갈수록 화면 위로 올라간다 */
 const WAKE_IMG_PX={/* 혼합판(손은 원화 각성 컷의 손 자세를 참고). 번호표·돔 자리는 그림에서 잰 값 */
