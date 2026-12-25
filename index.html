@@ -6047,7 +6047,7 @@ const CAMS={'00':'대기실','01':'접수 로비','02':'컨베이어 창고','03
 const MON34=[[2,'01','img/reception.jpg',[0,0,1280,720]],[4,'02','img/bg_3-2_conveyor.png',[0,80,1536,864]],[5,'03','img/bg_3-2_conveyor.png',[450,560,600,465]],
  [6,'04','img/bg_3-2_conveyor.png',[800,60,400,310]],[7,'05','img/bg_3-2_conveyor.png',[300,370,660,510]],[8,'06','img/bg_3-3_breakroom.png',[0,80,1536,864]],
  [9,'07','img/bg_3-5_window.png',[0,80,1536,864]],[12,'08','img/bg_3-4_control.png',[0,80,1536,864]]];
-const MON34_PX={'01':'img/px/reception.png','02':'img/px/bg_3-2_conveyor.png'};/* 카메라 전체 화면이 도트판(640×360)으로 있는 칸. ?bg=paint면 위 표의 원화 */
+const MON34_PX={'01':'img/px/reception.png','02':'img/px/bg_3-2_conveyor.png','06':'img/px/bg_3-3_breakroom.png'};/* 카메라 전체 화면이 도트판(640×360)으로 있는 칸. ?bg=paint면 위 표의 원화 */
 function monWall34(){const COL=[[62,195],[212,347],[365,497],[515,652],[670,805],[822,960]],ROW=[[135,240],[260,367],[385,490]],k=.5208,oy=-41.67;/* 그림(1536×1024) 좌표 → 장면 SVG(800×450) */
   return `<defs><filter id="monCam" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".25 .55 .1 0 .06  .25 .6 .12 0 .08  .25 .55 .14 0 .08  0 0 0 1 0"/><feGaussianBlur stdDeviation=".35"/></filter></defs><g pointer-events="none">`+
   MON34.map(([m,id,src,[vx,vy,vw,vh]])=>{let iw=src.includes('reception')?1280:1536,ih=src.includes('reception')?720:1024;
@@ -6077,8 +6077,8 @@ function pxDot(n,x,y,hd,unit=1,opt={}){const im=pxSpr(n),key=n+'|'+hd+'|'+(opt.f
   return `<rect x="${X+W*.15}" y="${Y+H-unit}" width="${W*.7}" height="${unit}" fill="#1c2123" opacity=".45"/><image href="${c.u}" x="${X}" y="${Y}" width="${W}" height="${H}" style="image-rendering:pixelated"${opt.op?` opacity="${opt.op}"`:''}/>`}
 if(BG_PX)['ch_mech','ch_obsleep'].forEach(pxSpr);
 /* 장면 배경 도트판(img/px/<장면 키>.png, 혼합 방식). 조사 칸은 Blender 3D 상자를 투영한 좌표(1280×720)로 바꾼다 */
-const PX_SLOT={'bg_3-2_conveyor':1};
-const PX_HOTSPOTS={'bg_3-2_conveyor':{lever:[0,490,104,130],term:[1042,440,144,100],split:[355,195,295,165],blocks:[1170,336,110,166],press:[1002,138,222,246],stain:[348,476,84,40],back:[220,0,200,90],boxes:[634,76,122,136]}};/* art/spaces/sort_hall */
+const PX_SLOT={'bg_3-2_conveyor':1,'bg_3-3_breakroom':1};
+const PX_HOTSPOTS={'bg_3-3_breakroom':{wrapped:[912,213,290,412]},'bg_3-2_conveyor':{lever:[0,490,104,130],term:[1042,440,144,100],split:[355,195,295,165],blocks:[1170,336,110,166],press:[1002,138,222,246],stain:[348,476,84,40],back:[220,0,200,90],boxes:[634,76,122,136]}};/* art/spaces/sort_hall */
 /* 도트판 각성 컷 그림(같은 3D 공간, 의자가 레일을 따라 앞으로). 좌표는 800×450 = 렌더 640×360 × 1.25. 빨간 불은 CAM 00 돔(끝 벽 왼쪽 위) — 다가갈수록 화면 위로 올라간다 */
 const WAKE_IMG_PX={/* 혼합판(손은 원화 각성 컷의 손 자세를 참고). 번호표·돔 자리는 그림에서 잰 값 */
  1:{src:'img/px/wake_px_1.png',tk:[414,384,14],cam:[433,121],hz:{w_ticket:[376,356,80,58]}},
@@ -8079,6 +8079,7 @@ const CAMFEED={
  c00:{n:camName('00'),img:'img/cam_00_line.png',vb:'0 80 1536 864',iw:1536,ih:1024,times:['03:00','03:17','03:41']},
  c03:{n:camName('06'),img:'img/bg_3-3_breakroom.png',vb:'0 80 1536 864',iw:1536,ih:1024,times:['03:17']},
  c05:{n:camName('07'),img:'img/bg_3-5_window.png',vb:'0 80 1536 864',iw:1536,ih:1024,times:['03:17','03:41']}};
+if(BG_PX)Object.assign(CAMFEED.c03,{img:'img/px/bg_3-3_breakroom.png',vb:'0 0 640 360',iw:640,ih:360});
 if(BG_PX)Object.assign(CAMFEED.c00,{img:'img/px/cam_00_line.png',vb:'0 0 640 360',iw:640,ih:360});/* 도트판: Blender 렌더(art/spaces/recv_line CAM00) */
 /* CAM 00 수취 라인(img/cam_00_line.png, 1536×1024, 원화 한 장): 의자 캐리어 라인 18석 — 1~17번에 충전재 덩어리(5번 털모자, 1번 찢긴 비닐 자루), 18번만 빈자리. 의자·덩어리는 배경 그림에 함께 그려져 있다.
    상태가 바뀌는 것(경비원 오배진, 5번 눈)은 같은 그림을 고친 변형에서 오려 낸 원화 패치(img/c00_*.png, 2px 도트 처리 동일)를 같은 좌표에 겹친다. 도트 스프라이트는 쓰지 않는다.
@@ -8114,7 +8115,7 @@ function camOverlay(c,mode,t,f,paused){let o='',sub='';
     if(mode==='live'){if(!S.flags.bc34ok)o+=guard(!!S.flags.bc34look)}
     else if(t==='03:17'){o+=guard(false)}
     else if(t==='03:41'){if(f===0)o+=guard(false);if(f===1)o+=guard(true);/* 스피커 쪽으로 돌아봄 */}}
-  if(c==='c03'){if(mode==='tape'&&t==='03:17'&&f>=1)o+=eyes(1275,330)}
+  if(c==='c03'){if(mode==='tape'&&t==='03:17'&&f>=1)o+=BG_PX?'<rect x="560" y="123" width="3" height="2" fill="#1a1a1a"/><rect x="568" y="122" width="3" height="2" fill="#1a1a1a"/>':eyes(1360,370)}/* 비닐 형체 머리(테이프 위) */
   return {o,sub}}
 function camFrames(c,t){return c==='c00'?(t==='03:00'?1:t==='03:17'?2:4):c==='c05'?(t==='03:41'?3:1):c==='c03'?2:1}
 function camConsole34(){return new Promise(res=>{let c='c00',mode='live',ti=0,f=0,playing=false,pt=0;const F=()=>CAMFEED[c];
