@@ -6007,7 +6007,8 @@ function survey(){showHud(false);let step=S.flags.surveyStep||0;
   };render()}
 
 /* ===================== 영업소 방문 ===================== */
-function qdispSVG(n,blink){return `<g transform="translate(241.6,74.6) skewY(5.2) scale(1,.9)"><text id="qNum" x="0" y="4.6" text-anchor="middle" textLength="${String(n).length>2?23:12}" lengthAdjust="spacingAndGlyphs" font-family="Nanum Gothic Coding" font-weight="700" font-size="12.5" fill="#FF2B2B" class="${blink?'redb':''}" style="filter:drop-shadow(0 0 2px #ff2b2b)">${n}</text></g>`}
+function qdispSVG(n,blink){return `<g transform="${BG_PX?'translate(239.6,74) skewY(3)':'translate(241.6,74.6) skewY(5.2)'} scale(1,.9)"><text id="qNum" x="0" y="4.6" text-anchor="middle" textLength="${String(n).length>2?23:12}" lengthAdjust="spacingAndGlyphs" font-family="Nanum Gothic Coding" font-weight="700" font-size="12.5" fill="#FF2B2B" class="${blink?'redb':''}" style="filter:drop-shadow(0 0 2px #ff2b2b)">${n}</text></g>`}
+function recvBG(){return BG_PX?`<image href="img/px/reception.png" width="800" height="450" preserveAspectRatio="none" style="image-rendering:pixelated"/>`:`<image href="img/reception.jpg" width="800" height="450" preserveAspectRatio="xMidYMid slice"/>`}/* 접수 로비 배경: 도입의 영업소 방문·3-1 공용. ?bg=paint면 원화 */
 function dispSVG(){return ''}
 function surveyDone(){browser({tab:'좋은날 택배 고객 만족도 조사',url:'forms.joeunnal.parcel/survey/r/7c1e/done',cls:'gray',body:`<div style="max-width:640px;margin:60px auto;background:#fff;border-radius:10px;border-top:10px solid #1a73e8;padding:30px 40px;line-height:1.9"><h2 style="font-size:24px;margin-bottom:12px">좋은날 택배 고객 만족도 조사</h2><p>응답이 기록되었습니다. 감사합니다.</p><p style="color:#666">방문 수령 안내는 메일로 보내 드립니다.</p></div>`})}
 async function visit(){showHud(false);S.flags.parcelMail=1;
@@ -6022,7 +6023,7 @@ async function depart(){showHud(false);S.flags.departed=1;tabSave();
   await say('me','철거된 동네 한가운데, 이 건물에만 불이 켜져 있다.',{name:'나',time:'03:40'});
   await say('me','간판 아래 상자들이 쌓여 있다. 폐업한 곳인데… 문 안쪽 형광등이 켜져 있다.',{name:'나',time:'03:40'});hideDlg();
   $('#vIn').style.display='block';await new Promise(r=>$('#vIn').onclick=r);sfx('beep');$('#notif').classList.remove('on');
-  root.innerHTML=`<div class="scene" style="background:#1a1d1b"><svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%"><image href="img/reception.jpg" width="800" height="450" preserveAspectRatio="xMidYMid slice"/><rect class="flick" width="800" height="450"/>${qdispSVG('0017')}${dispSVG()}<g class="hs" id="vTicket"><rect class="hz" x="216" y="184" width="54" height="44" rx="6"/></g><g id="vOut"></g>${camTag('01','03:41')}</svg></div>`;
+  root.innerHTML=`<div class="scene" style="background:#1a1d1b"><svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">${recvBG()}<rect class="flick" width="800" height="450"/>${qdispSVG('0017')}${dispSVG()}<g class="hs" id="vTicket"><rect class="hz" x="216" y="184" width="54" height="44" rx="6"/></g><g id="vOut"></g>${camTag('01','03:41')}</svg></div>`;
   sfx('hum');
   await say('me','문은 잠겨 있지 않았다.',{name:'나',time:'03:41'});
   if((S.flags.opened||{}).cctv19)await say('me','…이 구도. 사진 폴더에 있던 그 캡처랑 똑같다. 날짜가 내일이었던.',{name:'나',time:'03:41'});
@@ -6046,7 +6047,7 @@ const CAMS={'00':'대기실','01':'접수 로비','02':'컨베이어 창고','03
 const MON34=[[2,'01','img/reception.jpg',[0,0,1280,720]],[4,'02','img/bg_3-2_conveyor.png',[0,80,1536,864]],[5,'03','img/bg_3-2_conveyor.png',[450,560,600,465]],
  [6,'04','img/bg_3-2_conveyor.png',[800,60,400,310]],[7,'05','img/bg_3-2_conveyor.png',[300,370,660,510]],[8,'06','img/bg_3-3_breakroom.png',[0,80,1536,864]],
  [9,'07','img/bg_3-5_window.png',[0,80,1536,864]],[12,'08','img/bg_3-4_control.png',[0,80,1536,864]]];
-const MON34_PX={'02':'img/px/bg_3-2_conveyor.png'};/* 카메라 전체 화면이 도트판(640×360)으로 있는 칸. ?bg=paint면 위 표의 원화 */
+const MON34_PX={'01':'img/px/reception.png','02':'img/px/bg_3-2_conveyor.png'};/* 카메라 전체 화면이 도트판(640×360)으로 있는 칸. ?bg=paint면 위 표의 원화 */
 function monWall34(){const COL=[[62,195],[212,347],[365,497],[515,652],[670,805],[822,960]],ROW=[[135,240],[260,367],[385,490]],k=.5208,oy=-41.67;/* 그림(1536×1024) 좌표 → 장면 SVG(800×450) */
   return `<defs><filter id="monCam" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".25 .55 .1 0 .06  .25 .6 .12 0 .08  .25 .55 .14 0 .08  0 0 0 1 0"/><feGaussianBlur stdDeviation=".35"/></filter></defs><g pointer-events="none">`+
   MON34.map(([m,id,src,[vx,vy,vw,vh]])=>{let iw=src.includes('reception')?1280:1536,ih=src.includes('reception')?720:1024;
@@ -7911,7 +7912,7 @@ async function wakeCut(stage='1-2'){if(window._cleanup)window._cleanup();musicSt
 /* ===================== 3-1 접수 로비 (송장 정정) ===================== */
 async function p3_1(loaded){showHud(true);musicStop();
   S.flags.gaugeRevealed=1;renderHud();
-  root.innerHTML=`<div class="scene" style="background:#CFE3D4"><svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%"><image href="img/reception.jpg" width="800" height="450" preserveAspectRatio="xMidYMid slice"/><rect class="flick" width="800" height="450"/>${qdispSVG('18',1)}${dispSVG()}
+  root.innerHTML=`<div class="scene" style="background:#CFE3D4"><svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">${recvBG()}<rect class="flick" width="800" height="450"/>${qdispSVG('18',1)}${dispSVG()}
   <g class="hs odd" data-hs="term"><rect class="hz" x="74" y="168" width="92" height="72" rx="6"/></g>
   <g class="hs" data-hs="trash"><rect class="hz" x="136" y="308" width="74" height="96" rx="6"/></g>
   ${camTag('01','03:58')}</svg><div style="position:absolute;inset:0;pointer-events:none" id="p3h"></div></div>`;
@@ -8556,7 +8557,7 @@ const SCENES={account:accountPage,desktop,news,opening,title,mail:()=>{go('newta
 
 /* ===================== 시작 ===================== */
 const PRE={};['title','room'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.jpg'});['outside'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.jpg'});
-setTimeout(()=>{['reception','plaza','carousel','wake','lobby_front','lobby','wheel','carousel_stare'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.jpg'});PRE.mom=new Image();PRE.mom.src='img/cr_mom.png';PRE.back=new Image();PRE.back.src='img/cr_back.png';['cr_hood','cr_girl','cr_man1','cr_man2','cr_man3','ch_balloon','ch_kid','ch_kid_lookup','ch_kid_hand','ch_kid_crouch','ch_kid_back','ch_kid_point','ch_mech','cr_office','cr_grandma','cr_candy','cr_student','ch_sewn1','ch_sewn2','ch_sewn3','ch_kidsit1','ch_kidsit2','ch_kidsit3','ch_obsleep','ch_wrapped','ch_wrapped5','carousel_stare'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.png'})},400);
+setTimeout(()=>{['reception','plaza','carousel','wake','lobby_front','lobby','wheel','carousel_stare'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.jpg'});if(BG_PX){PRE.receptionPx=new Image();PRE.receptionPx.src='img/px/reception.png'}PRE.mom=new Image();PRE.mom.src='img/cr_mom.png';PRE.back=new Image();PRE.back.src='img/cr_back.png';['cr_hood','cr_girl','cr_man1','cr_man2','cr_man3','ch_balloon','ch_kid','ch_kid_lookup','ch_kid_hand','ch_kid_crouch','ch_kid_back','ch_kid_point','ch_mech','cr_office','cr_grandma','cr_candy','cr_student','ch_sewn1','ch_sewn2','ch_sewn3','ch_kidsit1','ch_kidsit2','ch_kidsit3','ch_obsleep','ch_wrapped','ch_wrapped5','carousel_stare'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.png'})},400);
 /* 화면 맞춤: 게임 화면(1280×720)의 네 가장자리가 항상 기기 픽셀 경계에 오도록 맞춘다.
    예전에는 가운데 정렬 + 임의 소수 배율이라, 배율 1.25·1.5 등에서 가장자리가 픽셀 한가운데 걸려
    그 반쪽 픽셀에 장면 뒤 바탕색(크림)이 그림과 섞여 밝은 줄로 보였다.
