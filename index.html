@@ -837,6 +837,30 @@ input.exq{border:1px solid #d6dbe3;border-radius:6px;padding:4px 10px;font:inher
 @supports not selector(::-webkit-scrollbar){.sheet.note #noteBody{scrollbar-width:thin;scrollbar-color:#c9bba2 transparent}}
 .note-tabs button{flex:1 1 0!important;padding:9px 2px!important;font-size:13px!important;font-weight:500!important;letter-spacing:0!important;overflow:hidden;text-overflow:ellipsis}.note-tabs button.on,.note-tabs button[class*=on]{font-weight:500!important}
 .np-m{align-items:center}.np-m .np-rev{display:inline-flex!important;align-items:center;justify-content:center;width:22px;height:20px;padding:0!important;margin:0 -4px!important;border-radius:4px;font-size:15px;line-height:1;color:#333!important;text-decoration:none!important;cursor:pointer}.np-m .np-rev:hover{background:#e8e8e8;text-decoration:none!important}
+/* 관제 콘솔(3-4): CCTV 녹화기 화면. 왼쪽 카메라 목록 · 큰 영상 · 아래 녹화 시간줄 */
+#sheet.nvr{width:1080px;max-width:96%;padding:0;background:#12171a;color:#cfe3d4;border:1px solid #39444a;border-radius:8px;overflow:hidden}
+.nvr .top{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;background:#1b2225;border-bottom:1px solid #2b3539}
+.nvr .top b{font-size:16px;color:#f2f2ee}.nvr .top small{font-size:13px;color:#93a5a0}
+.nvr .top .close{position:static;margin-left:auto;color:#cfe3d4;width:32px;height:32px}
+.nvr .main{display:flex}
+.nvr .cams{width:206px;flex:none;padding:12px;display:flex;flex-direction:column;gap:10px;border-right:1px solid #2b3539}
+.nvr .cam{display:block;width:100%;padding:0;background:#1b2225;border:2px solid #2b3539;border-radius:4px;color:#b4c4be;text-align:left;cursor:pointer;overflow:hidden}
+.nvr .cam svg{display:block;width:100%;opacity:.55}.nvr .cam span{display:block;padding:6px 8px;font-size:13px}
+.nvr .cam:hover{border-color:#5d6f72}.nvr .cam.on{border-color:#E8C547;color:#f2f2ee}.nvr .cam.on svg{opacity:1}
+.nvr .view{flex:1;min-width:0;padding:12px}
+.nvr .scr{position:relative;background:#000}.nvr .scr>svg{display:block;width:100%}
+.nvr .osd{position:absolute;padding:3px 8px;background:#0009;color:#f2f2ee;font-size:15px;line-height:1.4}
+#sheet.nvr .osd,#sheet.nvr .tl,#sheet.nvr .tl *{font-family:var(--mono)!important}
+.nvr .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#FF2B2B;margin-right:6px}
+.nvr .cap{position:absolute;left:0;right:0;bottom:44px;text-align:center}.nvr .cap>span{background:#000b;color:#fff;font-size:16px;padding:4px 12px}
+.nvr .bar{display:flex;align-items:center;gap:8px;margin-top:10px;height:40px}
+.nvr .bar button{height:38px;min-width:44px;padding:0 14px;background:#263034;border:1px solid #39444a;border-radius:4px;color:#dfeae5;font-size:14px;cursor:pointer}
+.nvr .bar button:hover{background:#314046}.nvr .bar button.on{background:#E8C547;border-color:#E8C547;color:#1a1a1a;font-weight:700}.nvr .bar button:disabled{opacity:.35;cursor:default}
+.nvr .bar .gap{flex:1}.nvr .bar .lab{font-size:14px;color:#93a5a0}
+.nvr .tl{position:relative;height:52px;margin-top:8px;background:#0c1012;border:1px solid #2b3539}
+.nvr .tl i{position:absolute;top:0;height:7px;width:1px;background:#4b595d}.nvr .tl em{position:absolute;top:7px;font-style:normal;font-size:11px;color:#7f918c;transform:translateX(-50%)}
+.nvr .tl button{position:absolute;bottom:4px;height:24px;padding:0 8px;background:#3f5a5c;border:1px solid #6d8c8c;color:#f2f2ee;font-size:13px;cursor:pointer}
+.nvr .tl button:hover{background:#527275}.nvr .tl button.on{background:#E8C547;border-color:#E8C547;color:#1a1a1a;font-weight:700}
 </style>
 </head>
 <body>
@@ -5467,7 +5491,7 @@ function openExport(){const d=allSaves();if(S.scene&&S.scene!=='title')d.current
   $('#sheet').querySelector('[data-x]').onclick=closeModal}
 function notebookText(){let t='[UNDELIVERED 수첩 기록]\n받는 분: '+S.name+'\n\n① 재시도 기록\n';S.retryLog.forEach(r=>t+=`- ${r.time} 원본: ${r.orig.replace(/<[^>]+>/g,'')} / 바뀐 단어: ${r.from}→${r.to}\n`);t+='\n② 오류 일지\n';S.errorLog.forEach(e=>t+=`- [${e.lvl}] ${e.kind} ${e.desc} (${e.place}) ${e.state}\n`);t+='\n④ 단서\n';S.clues.forEach(c=>t+='- '+c.t+'\n');S.deductions.forEach(c=>t+='★ 추론: '+c+'\n');t+='\n⑤ 메모\n'+(S.memo||'');return t}
 function openModal(h,sm){const s=$('#sheet');/* 수첩이 열린 채 같은 탭을 다시 그리면 스크롤 위치를 그대로 둔다 */const keep=sm==='note'&&$('#modal').classList.contains('on')&&s.classList.contains('note')&&window._ntPrev===(typeof noteTab!=='undefined'?noteTab:0);const sv=keep?[[null,s.scrollTop]].concat([...s.querySelectorAll('[id]')].filter(x=>x.scrollTop>0).map(x=>[x.id,x.scrollTop])):null;
-  s.classList.toggle('sm',sm===true);s.classList.toggle('note',sm==='note');s.innerHTML=h;$('#modal').classList.add('on');if(sm==='note')window._ntPrev=typeof noteTab!=='undefined'?noteTab:0;else window._ntPrev=null;if(sv)sv.forEach(([id,t])=>{const x=id?document.getElementById(id):s;if(x)x.scrollTop=t})}
+  s.classList.toggle('sm',sm===true);s.classList.toggle('note',sm==='note');s.classList.toggle('nvr',sm==='nvr');s.innerHTML=h;$('#modal').classList.add('on');if(sm==='note')window._ntPrev=typeof noteTab!=='undefined'?noteTab:0;else window._ntPrev=null;if(sv)sv.forEach(([id,t])=>{const x=id?document.getElementById(id):s;if(x)x.scrollTop=t})}
 function closeModal(){$('#modal').classList.remove('on')}
 
 /* ===================== 메뉴 / 설정 ===================== */
@@ -8124,30 +8148,32 @@ function camOverlay(c,mode,t,f,paused){let o='',sub='';
   return {o,sub}}
 function camFrames(c,t){return c==='c00'?(t==='03:00'?1:t==='03:17'?2:4):c==='c05'?(t==='03:41'?3:1):c==='c03'?2:1}
 function camConsole34(){return new Promise(res=>{let c='c00',mode='live',ti=0,f=0,playing=false,pt=0;const F=()=>CAMFEED[c];
-  const draw=()=>{const fd=F(),t=fd.times[Math.min(ti,fd.times.length-1)],N=camFrames(c,t),{o,sub}=camOverlay(c,mode,t,f,!playing);
-    const ts=mode==='live'?'11.19 04:31':`11.18 ${t}:${String(2+f*7).padStart(2,'0')}`;
-    openModal(`<button class="close" data-x>✕</button><h2>관제 콘솔 <small style="color:#888;font-weight:400">녹화 테이프는 구역 이름표가 붙은 채널만 남아 있다</small></h2>
-    <div style="display:flex;gap:6px;margin-bottom:8px">${Object.keys(CAMFEED).map(k=>`<button class="btn ${k===c?'':'sec'}" data-ch="${k}" style="margin:0;padding:5px 10px">${CAMFEED[k].n}</button>`).join('')}</div>
-    <div style="position:relative;background:#000;border:6px solid #2b2f30;border-radius:6px"><svg viewBox="${fd.vb}" style="display:block;width:100%"><defs><filter id="ccf"><feColorMatrix type="matrix" values=".33 .5 .17 0 0  .36 .55 .19 0 .02  .33 .5 .17 0 .01  0 0 0 1 0"/></filter><pattern id="scl" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity=".22"/></pattern></defs>
-      <g filter="url(#ccf)"><image href="${fd.img}" x="0" y="0" width="${fd.iw}" height="${fd.ih}" style="image-rendering:pixelated"/>${o}</g><rect x="0" y="0" width="${fd.iw}" height="${fd.ih}" fill="url(#scl)"/></svg>
-      <div style="position:absolute;left:10px;top:8px;color:#cfe3d4;font:12px var(--mono);text-shadow:0 1px 2px #000">${fd.n}</div><div style="position:absolute;right:10px;top:8px;font:12px var(--mono);color:${mode==='live'?'#FF2B2B':'#cfe3d4'}">${mode==='live'?'● LIVE':playing?'▶ PLAY':'‖ PAUSE'}</div>
-      <div style="position:absolute;right:10px;bottom:8px;color:#cfe3d4;font:12px var(--mono)">${ts}</div>${sub?`<div style="position:absolute;left:0;right:0;bottom:34px;text-align:center;color:#fff;font:13px var(--mono);text-shadow:0 1px 3px #000">(방송) ${sub}</div>`:''}</div>
-    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-family:var(--mono)">
-      <button class="btn ${mode==='live'?'':'sec'}" data-md="live" style="margin:0">실시간</button><button class="btn ${mode==='tape'?'':'sec'}" data-md="tape" style="margin:0">녹화</button>
-      ${mode==='tape'?`<span style="margin-left:10px">시각</span><button class="btn sec" data-tj="-1" style="margin:0">◀◀</button><b>${t}</b><button class="btn sec" data-tj="1" style="margin:0">▶▶</button>
-      <span style="margin-left:10px">프레임 ${f+1}/${N}</span><button class="btn sec" data-fs="-1" style="margin:0">◀</button><button class="btn sec" data-pl="1" style="margin:0">${playing?'‖':'▶'}</button><button class="btn sec" data-fs="1" style="margin:0">▶</button>`:''}</div>`);
+  const defs='<defs><filter id="ccf"><feColorMatrix type="matrix" values=".33 .5 .17 0 0  .36 .55 .19 0 .02  .33 .5 .17 0 .01  0 0 0 1 0"/></filter><pattern id="scl" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity=".12"/></pattern></defs>';
+  const pic=(fd,o)=>`<g filter="url(#ccf)"><image href="${fd.img}" width="${fd.iw}" height="${fd.ih}" style="image-rendering:pixelated"/>${o}</g>`;
+  const min=t=>+t.slice(3);/* 시간줄은 03:00~04:00 */
+  const draw=()=>{const fd=F(),t=fd.times[Math.min(ti,fd.times.length-1)],N=camFrames(c,t),live=mode==='live',{o,sub}=camOverlay(c,mode,t,f,!playing);
+    const ts=live?'11.19  04:31':`11.18  ${t}:${String(2+f*7).padStart(2,'0')}`;
+    openModal(`<div class="top"><b>관제 콘솔</b><small>녹화는 구역 이름표가 붙은 카메라만 남아 있다</small><button class="close" data-x aria-label="닫기">✕</button></div>
+    <div class="main"><div class="cams">${Object.keys(CAMFEED).map(k=>{const d=CAMFEED[k];return `<button class="cam ${k===c?'on':''}" data-ch="${k}"><svg viewBox="${d.vb}">${pic(d,'')}</svg><span>${d.n}</span></button>`}).join('')}</div>
+    <div class="view"><div class="scr"><svg viewBox="${fd.vb}">${defs}${pic(fd,o)}<rect width="${fd.iw}" height="${fd.ih}" fill="url(#scl)"/></svg>
+      <div class="osd" style="left:10px;top:10px">${fd.n}</div><div class="osd" style="right:10px;top:10px">${live?'<span class="dot"></span>실시간':playing?'▶ 재생 중':'‖ 멈춤'}</div>
+      <div class="osd" style="left:10px;bottom:10px">${ts}</div>${sub?`<div class="cap"><span>(방송) ${sub}</span></div>`:''}</div>
+    <div class="bar"><button class="${live?'on':''}" data-md="live">실시간</button><button class="${live?'':'on'}" data-md="tape">녹화</button><span class="gap"></span>
+      ${live?'<span class="lab">아래 시간줄에서 녹화를 고를 수 있다</span>':`<span class="lab">장면 ${f+1} / ${N}</span><button data-fs="-1" ${f<=0?'disabled':''}>◀ 이전</button><button data-pl="1" ${N<2?'disabled':''}>${playing?'‖ 멈춤':'▶ 재생'}</button><button data-fs="1" ${f>=N-1?'disabled':''}>다음 ▶</button>`}</div>
+    <div class="tl">${[0,10,20,30,40,50,60].map(m=>`<i style="left:${2+m*1.6}%"></i><em style="left:${2+m*1.6}%">${m===60?'04:00':'03:'+String(m).padStart(2,'0')}</em>`).join('')}${fd.times.map((x,i)=>`<button class="${!live&&x===t?'on':''}" data-ti="${i}" style="left:${2+min(x)*1.6}%">녹화 ${x}</button>`).join('')}</div>
+    </div></div>`,'nvr');
     /* 관찰로 얻는 단서: 멈춘 화면에서만 보이는 것 */
     if(mode==='tape'&&c==='c00'&&t==='03:41'&&f===3&&!playing&&!S.clues.find(x=>x.id==='rw0341'))addClue('rw0341','녹화 11.18 03:41 · 대기실: 방송 「보호자님… ○번 의자… 확인 바랍니다」 뒤 경비가 들어와 5번 의자 옆에 앉아 상자를 안고 잠든다. 멈춘 화면 속 상자 라벨 「0005」');
     if(mode==='tape'&&c==='c05'&&t==='03:41'&&f===2&&!S.clues.find(x=>x.id==='rw05'))addClue('rw05','녹화 11.18 03:41 · 수취 창구 앞: 방송이 나오자 창구 앞을 지키던 경비가 스피커 쪽을 돌아보고 자리를 뜬다');
     if(mode==='live'&&c==='c05'&&!S.flags.bc34ok)S.flags.c05seen=1};
   const stop=()=>{playing=false;clearInterval(pt)};
   draw();onModalGone(()=>{stop();autosave();res()});
-  $('#sheet').onclick=e=>{const b=e.target.closest('[data-x],[data-ch],[data-md],[data-tj],[data-fs],[data-pl]');if(!b)return;sfx('click');
+  $('#sheet').onclick=e=>{const b=e.target.closest('[data-x],[data-ch],[data-md],[data-ti],[data-fs],[data-pl]');if(!b||b.disabled)return;sfx('click');
     if(b.dataset.x!==undefined){stop();closeModal();autosave();res();return}
     if(b.dataset.ch){stop();c=b.dataset.ch;ti=0;f=0}
-    if(b.dataset.md){stop();mode=b.dataset.md;ti=0;f=0;if(mode==='tape'){sfx('glitch')}}
+    if(b.dataset.md){stop();mode=b.dataset.md;ti=0;f=0;if(mode==='tape')sfx('glitch')}
+    if(b.dataset.ti){stop();if(mode!=='tape')sfx('glitch');mode='tape';ti=+b.dataset.ti;f=0;noise(.25,.03,1800)}
     const fd=F(),t=fd.times[Math.min(ti,fd.times.length-1)],N=camFrames(c,t);
-    if(b.dataset.tj){stop();ti=(ti+ +b.dataset.tj+fd.times.length)%fd.times.length;f=0;noise(.25,.03,1800)}
     if(b.dataset.fs){stop();f=Math.max(0,Math.min(N-1,f+ +b.dataset.fs))}
     if(b.dataset.pl){if(playing)stop();else{playing=true;if(f>=N-1)f=0;pt=setInterval(()=>{const fd2=F(),t2=fd2.times[Math.min(ti,fd2.times.length-1)],N2=camFrames(c,t2);if(f<N2-1){f++;draw()}else{stop();draw()}},900)}}
     draw()}})}
