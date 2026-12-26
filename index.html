@@ -851,7 +851,7 @@ input.exq{border:1px solid #d6dbe3;border-radius:6px;padding:4px 10px;font:inher
   <div id="flash"></div>
   <div id="root"></div>
   <div id="hud"></div>
-  <div id="hudBtns"><button id="bNote">수첩</button><button id="bClue">단서</button><button id="bMap" style="display:none">지도</button><button id="bRec">녹음기</button><button id="bMenu">≡</button></div>
+  <div id="hudBtns"><button id="bHud" style="display:none">송장 끄기</button><button id="bNote">수첩</button><button id="bClue">단서</button><button id="bMap" style="display:none">지도</button><button id="bRec">녹음기</button><button id="bMenu">≡</button></div>
   <div id="choices"></div>
   <div id="dlg"><div class="paper"><div class="who"><span id="dWho"></span><span id="dTime"></span></div><div class="txt" id="dTxt"></div><div class="next" id="dNext">▼</div></div></div>
   <div id="wake"><div class="lidT"></div><div class="lidB"></div><div id="lidEye"></div><div class="dreamTint"></div><div id="wakeView" style="position:absolute;inset:0"></div><div class="msg" id="wakeMsg"></div><button id="holdBtn">눈 뜨고 버티기 (누르고 있기)</button></div>
@@ -5401,7 +5401,10 @@ function renderHud(){const h=$('#hud');
   <div class="row"><span>상태</span><span ${status!=='배송 중'?'class="err"':''}>${status}</span></div>
   <div class="barcode"></div>
   <div style="display:flex;justify-content:space-between"><span>${gaugeLabel}</span><span>${S.happy}</span></div><div class="gauge"><i style="width:${S.happy}%"></i></div>`}
-function showHud(on,low){$('#hud').style.display=on?'block':'none';$('#hud').classList.toggle('low',!!low);$('#hudBtns').style.display=on?'flex':'none';if(on)renderHud();noteBadge()}
+/* 3-4 관제실에서만 송장을 끄고 켠다. 다른 장면으로 가면 버튼은 숨고 송장은 다시 보인다 */
+function hudTgl(use){const b=$('#bHud');b.style.display=use?'':'none';if(!use)return;const set=()=>{const off=!!S.flags.hudOff34;$('#hud').style.display=off?'none':'block';b.textContent=off?'송장 켜기':'송장 끄기'};
+  b.onclick=()=>{S.flags.hudOff34=S.flags.hudOff34?0:1;set()};set()}
+function showHud(on,low){$('#hud').style.display=on?'block':'none';$('#hud').classList.toggle('low',!!low);hudTgl(on&&low);$('#hudBtns').style.display=on?'flex':'none';if(on)renderHud();noteBadge()}
 setInterval(()=>{try{if(S&&S.flags)noteBadge()}catch(e){}},1000);/* 장면이 다시 그려져도 「신규」 표시 유지 */
 
 /* ===================== 튜토리얼 ===================== */
