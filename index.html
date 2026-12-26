@@ -6051,7 +6051,7 @@ const CAMS={'00':'대기실','01':'접수 로비','02':'컨베이어 창고','03
 const MON34=[[2,'01','img/reception.jpg',[0,0,1280,720]],[4,'02','img/bg_3-2_conveyor.png',[0,80,1536,864]],[5,'03','img/bg_3-2_conveyor.png',[450,560,600,465]],
  [6,'04','img/bg_3-2_conveyor.png',[800,60,400,310]],[7,'05','img/bg_3-2_conveyor.png',[300,370,660,510]],[8,'06','img/bg_3-3_breakroom.png',[0,80,1536,864]],
  [9,'07','img/bg_3-5_window.png',[0,80,1536,864]],[12,'08','img/bg_3-4_control.png',[0,80,1536,864]]];
-const MON34_PX={'01':'img/px/reception.png','02':'img/px/bg_3-2_conveyor.png','06':'img/px/bg_3-3_breakroom.png','08':'img/px/bg_3-4_control.png'};/* 카메라 전체 화면이 도트판(640×360)으로 있는 칸. ?bg=paint면 위 표의 원화 */
+const MON34_PX={'01':'img/px/reception.png','02':'img/px/bg_3-2_conveyor.png','06':'img/px/bg_3-3_breakroom.png','07':'img/px/bg_3-5_window.png','08':'img/px/bg_3-4_control.png'};/* 카메라 전체 화면이 도트판(640×360)으로 있는 칸. ?bg=paint면 위 표의 원화 */
 function monWall34(){const COL=[[62,195],[212,347],[365,497],[515,652],[670,805],[822,960]],ROW=[[135,240],[260,367],[385,490]],k=.5208,oy=-41.67;/* 그림(1536×1024) 좌표 → 장면 SVG(800×450) */
   return `<defs><filter id="monCam" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".25 .55 .1 0 .06  .25 .6 .12 0 .08  .25 .55 .14 0 .08  0 0 0 1 0"/><feGaussianBlur stdDeviation=".35"/></filter></defs><g pointer-events="none">`+
   MON34.map(([m,id,src,[vx,vy,vw,vh]])=>{let iw=src.includes('reception')?1280:1536,ih=src.includes('reception')?720:1024;
@@ -8084,6 +8084,7 @@ const CAMFEED={
  c03:{n:camName('06'),img:'img/bg_3-3_breakroom.png',vb:'0 80 1536 864',iw:1536,ih:1024,times:['03:17']},
  c05:{n:camName('07'),img:'img/bg_3-5_window.png',vb:'0 80 1536 864',iw:1536,ih:1024,times:['03:17','03:41']}};
 if(BG_PX)Object.assign(CAMFEED.c03,{img:'img/px/bg_3-3_breakroom.png',vb:'0 0 640 360',iw:640,ih:360});
+if(BG_PX)Object.assign(CAMFEED.c05,{img:'img/px/bg_3-5_window.png',vb:'0 0 640 360',iw:640,ih:360});/* 경비는 방 투시에 맞춰 세운 전용 그림 c07_guard_a·b(art/spaces/window/guard_stand.py) */
 if(BG_PX)Object.assign(CAMFEED.c00,{img:'img/px/cam_00_line.png',vb:'0 0 640 360',iw:640,ih:360});/* 도트판: Blender 렌더(art/spaces/recv_line CAM00) */
 /* CAM 00 수취 라인(img/cam_00_line.png, 1536×1024, 원화 한 장): 의자 캐리어 라인 18석 — 1~17번에 충전재 덩어리(5번 털모자, 1번 찢긴 비닐 자루), 18번만 빈자리. 의자·덩어리는 배경 그림에 함께 그려져 있다.
    상태가 바뀌는 것(경비원 오배진, 5번 눈)은 같은 그림을 고친 변형에서 오려 낸 원화 패치(img/c00_*.png, 2px 도트 처리 동일)를 같은 좌표에 겹친다. 도트 스프라이트는 쓰지 않는다.
@@ -8115,7 +8116,7 @@ function camOverlay(c,mode,t,f,paused){let o='',sub='';
     else if(t==='03:00'){}
     else if(t==='03:17'){o+=sp(f<=1);if(f===0)sub='18번 고객님, 잠시만 기다려 주세요.';if(f>=1)o+=E5()}
     else if(t==='03:41'){o+=sp(f<=1);if(f<=1)sub='보호자님… <span style="letter-spacing:.2em">▒</span>번 의자… 확인 바랍니다.';if(f===1)o+=P('c00_ob_far',1331,242,77,180);if(f===2)o+=P('c00_ob_near',1212,384,161,408);if(f===3){o+=obSit();if(paused)o+=`<g transform="translate(1089,646) matrix(1,-.12,0,1,0,0)" filter="url(#c0soft)"><rect x="-21" y="-8" width="42" height="15" fill="#cbb08c" opacity=".85"/><text x="0" y="4" text-anchor="middle" font-size="11.5" font-family="Nanum Gothic Coding" fill="#2a2a2a" opacity=".85">0005</text></g>`}}}
-  if(c==='c05'){const guard=flip=>pxImg('ch_mech',1296,766,1.9,flip);/* 창구 선반 오른쪽 끝, 벽 앞(의자와 겹치지 않음). 선반이 허리 높이로 오는 크기 */
+  if(c==='c05'){const guard=flip=>BG_PX?`<image href="img/px/c07_guard_${flip?'b':'a'}.png" width="640" height="360" style="image-rendering:pixelated"/>`:pxImg('ch_mech',1296,766,1.9,flip);/* 창구 선반 오른쪽 끝, 벽 앞(의자와 겹치지 않음). 선반이 허리 높이로 오는 크기 */
     if(mode==='live'){if(!S.flags.bc34ok)o+=guard(!!S.flags.bc34look)}
     else if(t==='03:17'){o+=guard(false)}
     else if(t==='03:41'){if(f===0)o+=guard(false);if(f===1)o+=guard(true);/* 스피커 쪽으로 돌아봄 */}}
