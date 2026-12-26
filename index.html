@@ -6075,7 +6075,7 @@ const CAMS={'00':'대기실','01':'접수 로비','02':'컨베이어 창고','03
 const MON34=[[2,'01','img/reception.jpg',[0,0,1280,720]],[4,'02','img/bg_3-2_conveyor.png',[0,80,1536,864]],[5,'03','img/bg_3-2_conveyor.png',[450,560,600,465]],
  [6,'04','img/bg_3-2_conveyor.png',[800,60,400,310]],[7,'05','img/bg_3-2_conveyor.png',[300,370,660,510]],[8,'06','img/bg_3-3_breakroom.png',[0,80,1536,864]],
  [9,'07','img/bg_3-5_window.png',[0,80,1536,864]],[12,'08','img/bg_3-4_control.png',[0,80,1536,864]]];
-const MON34_PX={'01':'img/px/reception.png','02':'img/px/bg_3-2_conveyor.png','06':'img/px/bg_3-3_breakroom.png','07':'img/px/bg_3-5_window.png','08':'img/px/bg_3-4_control.png'};/* 카메라 전체 화면이 도트판(640×360)으로 있는 칸. ?bg=paint면 위 표의 원화 */
+const MON34_PX={'01':'img/px/reception.png','02':'img/px/bg_3-2_hall.png','06':'img/px/bg_3-3_breakroom.png','07':'img/px/bg_3-5_window.png','08':'img/px/bg_3-4_control.png'};/* 카메라 전체 화면이 도트판(640×360)으로 있는 칸. ?bg=paint면 위 표의 원화 */
 function monWall34(){const COL=[[62,195],[212,347],[365,497],[515,652],[670,805],[822,960]],ROW=[[135,240],[260,367],[385,490]],k=.5208,oy=-41.67;/* 그림(1536×1024) 좌표 → 장면 SVG(800×450) */
   return `<defs><filter id="monCam" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".25 .55 .1 0 .06  .25 .6 .12 0 .08  .25 .55 .14 0 .08  0 0 0 1 0"/><feGaussianBlur stdDeviation=".35"/></filter></defs><g pointer-events="none">`+
   MON34.map(([m,id,src,[vx,vy,vw,vh]])=>{let iw=src.includes('reception')?1280:1536,ih=src.includes('reception')?720:1024;
@@ -6105,8 +6105,8 @@ function pxDot(n,x,y,hd,unit=1,opt={}){const im=pxSpr(n),key=n+'|'+hd+'|'+(opt.f
   return `<rect x="${X+W*.15}" y="${Y+H-unit}" width="${W*.7}" height="${unit}" fill="#1c2123" opacity=".45"/><image href="${c.u}" x="${X}" y="${Y}" width="${W}" height="${H}" style="image-rendering:pixelated"${opt.op?` opacity="${opt.op}"`:''}/>`}
 if(BG_PX)['ch_mech','ch_obsleep'].forEach(pxSpr);
 /* 장면 배경 도트판(img/px/<장면 키>.png, 혼합 방식). 조사 칸은 Blender 3D 상자를 투영한 좌표(1280×720)로 바꾼다 */
-const PX_SLOT={'bg_3-2_conveyor':1,'bg_3-3_breakroom':1,'bg_3-4_control':1};
-const PX_HOTSPOTS={'bg_3-3_breakroom':{wrapped:[912,213,290,412]},'bg_3-2_conveyor':{lever:[0,490,104,130],term:[1042,440,144,100],split:[355,195,295,165],blocks:[1170,336,110,166],press:[1002,138,222,246],stain:[348,476,84,40],back:[220,0,200,90],boxes:[634,76,122,136]}};/* art/spaces/sort_hall */
+const PX_SLOT={'bg_3-2_conveyor':'bg_3-2_hall',/* 값이 글자면 그 이름의 도트판을 쓴다 */'bg_3-3_breakroom':1,'bg_3-4_control':1};
+const PX_HOTSPOTS={'bg_3-3_breakroom':{wrapped:[912,213,290,412]},'bg_3-2_conveyor':{lever:[48,560,84,145],term:[918,462,118,132],split:[300,285,325,168],blocks:[1085,385,185,128],press:[992,245,172,195],stain:[345,566,105,38],back:[232,55,170,105],boxes:[560,150,235,130]}};/* 3-2는 img/px/bg_3-2_hall.png에서 잰 값(art/spaces/sort_hall/front.py) */
 /* 도트판 각성 컷 그림(같은 3D 공간, 의자가 레일을 따라 앞으로). 좌표는 800×450 = 렌더 640×360 × 1.25. 빨간 불은 CAM 00 돔(끝 벽 왼쪽 위) — 다가갈수록 화면 위로 올라간다 */
 const WAKE_IMG_PX={/* 혼합판(손은 원화 각성 컷의 손 자세를 참고). 번호표·돔 자리는 그림에서 잰 값 */
  1:{src:'img/px/wake_px_1.png',tk:[414,384,14],cam:[433,121],hz:{w_ticket:[376,356,80,58]}},
@@ -6325,7 +6325,7 @@ const IMG_TOP={'bg_2-1_closing':45};/* 원본 1536×1024 기준, 위에서 이�
 /* 3부 현실 장면 중 분홍 톤으로 그려진 그림은 화면에서만 3부 팔레트(#CFE3D4·#6E7270 쪽 청록 회색)로 바꾼다. 원본 색 25% 남김 */
 const IMG_GRADE={'bg_3-3_breakroom':1};/* 3-2는 2026-11-30 3부 팔레트로 새로 그림 */
 const G3_DEF='<defs><filter id="g3real" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".385 .300 .056 0 .07  .176 .595 .064 0 .115  .167 .327 .311 0 .11  0 0 0 1 0"/></filter></defs>';
-function slotBG(k,st){const s=IMG_SLOTS[k];if(BG_PX&&PX_SLOT[k])return `<image data-slotimg="${k}" href="img/px/${k}.png" width="800" height="450" preserveAspectRatio="none" style="image-rendering:pixelated"/>`;/* 도트판(640×360 = 화면 그대로) */const img=`${IMG_GRADE[k]?G3_DEF:''}<image data-slotimg="${k}" ${IMG_GRADE[k]?'filter="url(#g3real)"':''} ${IMG_HAVE[k]?`href="img/${k}.png"`:''} ${IMG_TOP[k]!==undefined?`y="${-(IMG_TOP[k]*800/1536).toFixed(1)}" width="800" height="533.3" preserveAspectRatio="none"`:'width="800" height="450" preserveAspectRatio="xMidYMid slice"'} style="image-rendering:pixelated"/>`;return IMG_HAVE[k]?img:`<g data-slot="${k}">${s.draw(st)}</g>${img}`}
+function slotBG(k,st){const s=IMG_SLOTS[k];if(BG_PX&&PX_SLOT[k])return `<image data-slotimg="${k}" href="img/px/${PX_SLOT[k]===1?k:PX_SLOT[k]}.png" width="800" height="450" preserveAspectRatio="none" style="image-rendering:pixelated"/>`;/* 도트판(640×360 = 화면 그대로) */const img=`${IMG_GRADE[k]?G3_DEF:''}<image data-slotimg="${k}" ${IMG_GRADE[k]?'filter="url(#g3real)"':''} ${IMG_HAVE[k]?`href="img/${k}.png"`:''} ${IMG_TOP[k]!==undefined?`y="${-(IMG_TOP[k]*800/1536).toFixed(1)}" width="800" height="533.3" preserveAspectRatio="none"`:'width="800" height="450" preserveAspectRatio="xMidYMid slice"'} style="image-rendering:pixelated"/>`;return IMG_HAVE[k]?img:`<g data-slot="${k}">${s.draw(st)}</g>${img}`}
 function hz(k,id,rx=6){const [x,y,w,h]=HOTSPOTS[k][id];return `<rect class="hz" x="${x/1.6}" y="${y/1.6}" width="${w/1.6}" height="${h/1.6}" rx="${rx}"/>`}
 function hsIn(k,id,pt){const [x,y,w,h]=HOTSPOTS[k][id];const X=pt[0]*1.6,Y=pt[1]*1.6;return X>=x&&X<=x+w&&Y>=y&&Y<=y+h}
 function blip(svgSel,inner,ms=80){const s=document.querySelector(svgSel);if(!s)return;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=inner;s.append(g);setTimeout(()=>g.remove(),ms)}
