@@ -359,6 +359,7 @@ image[href*="img/ch_"],image[href*="img/cr_"]{image-rendering:pixelated}
 @keyframes pulse{50%{opacity:.6}}
 /* HUD 송장 */
 #hud{position:absolute;top:10px;left:10px;z-index:20;background:var(--label);width:236px;padding:10px 12px 12px;font-family:var(--mono);font-size:11px;color:#222;box-shadow:0 2px 6px #0003;display:none}
+#hud.low{top:352px}/* 3-4 관제실: 왼쪽 위 1번 모니터를 가리지 않게 모니터 벽 아래로 */
 #hud .row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #bbb;padding:5px 0}
 #hud .name{font-size:14px;font-weight:700}
 #hud .gauge{height:7px;background:#e3d6d6;margin-top:6px;position:relative}
@@ -5400,7 +5401,7 @@ function renderHud(){const h=$('#hud');
   <div class="row"><span>상태</span><span ${status!=='배송 중'?'class="err"':''}>${status}</span></div>
   <div class="barcode"></div>
   <div style="display:flex;justify-content:space-between"><span>${gaugeLabel}</span><span>${S.happy}</span></div><div class="gauge"><i style="width:${S.happy}%"></i></div>`}
-function showHud(on){$('#hud').style.display=on?'block':'none';$('#hudBtns').style.display=on?'flex':'none';if(on)renderHud();noteBadge()}
+function showHud(on,low){$('#hud').style.display=on?'block':'none';$('#hud').classList.toggle('low',!!low);$('#hudBtns').style.display=on?'flex':'none';if(on)renderHud();noteBadge()}
 setInterval(()=>{try{if(S&&S.flags)noteBadge()}catch(e){}},1000);/* 장면이 다시 그려져도 「신규」 표시 유지 */
 
 /* ===================== 튜토리얼 ===================== */
@@ -8167,7 +8168,7 @@ function micBroadcast34(){return new Promise(res=>{const Z=['대기실','컨베�
       else if(z==='대기실'&&w[0]==='보호자님'){S.flags.bc34look=1}
       if(S.flags.bcN>=3&&!S.flags.bc34ok){S.flags.bcN=0;S.flags.bcLock=Date.now()+45000}
       msg='스피커 너머로 내 목소리가 울렸다. …어딘가에서 무언가 달라졌을 것이다.';autosave();draw()}}})}
-async function p3_4(loaded){showHud(true);musicStop();const K='bg_3-4_control';
+async function p3_4(loaded){showHud(true,true);musicStop();const K='bg_3-4_control';
   const draw=()=>{root.innerHTML=`<div class="scene" id="game"><div id="stage"><svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">${slotBG(K)}${monWall34()}<rect class="flick" width="800" height="450"/>
     ${['monitors','pc','printer','drawer','board','rack','mic','cam1','cam18'].map(k=>`<g class="hs${['rack','cam1','cam18'].includes(k)?' odd':''}" data-hs="${k}">${hz(K,k)}</g>`).join('')}
     ${camTag(null,'04:31')}</svg>
