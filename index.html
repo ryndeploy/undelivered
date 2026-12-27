@@ -6104,7 +6104,7 @@ function pxDot(n,x,y,hd,unit=1,opt={}){const im=pxSpr(n),key=n+'|'+hd+'|'+(opt.f
   return `<rect x="${X+W*.15}" y="${Y+H-unit}" width="${W*.7}" height="${unit}" fill="#1c2123" opacity=".45"/><image href="${c.u}" x="${X}" y="${Y}" width="${W}" height="${H}" style="image-rendering:pixelated"${opt.op?` opacity="${opt.op}"`:''}/>`}
 if(BG_PX)['ch_mech','ch_obsleep'].forEach(pxSpr);
 /* 장면 배경 도트판(img/px/<장면 키>.png, 혼합 방식). 조사 칸은 Blender 3D 상자를 투영한 좌표(1280×720)로 바꾼다 */
-const PX_SLOT={'bg_3-2_conveyor':'bg_3-2_hall',/* 값이 글자면 그 이름의 도트판을 쓴다 */'bg_3-3_breakroom':1,'bg_3-4_control':1};
+const PX_SLOT={'bg_2-1_closing':1,'bg_3-2_conveyor':'bg_3-2_hall',/* 값이 글자면 그 이름의 도트판을 쓴다 */'bg_3-3_breakroom':1,'bg_3-4_control':1};
 const PX_HOTSPOTS={'bg_3-3_breakroom':{wrapped:[912,213,290,412]},'bg_3-2_conveyor':{lever:[48,560,84,145],term:[918,462,118,132],split:[300,285,325,168],blocks:[1085,385,185,128],press:[992,245,172,195],stain:[345,566,105,38],back:[232,55,170,105],boxes:[560,150,235,130]}};/* 3-2는 img/px/bg_3-2_hall.png에서 잰 값(art/spaces/sort_hall/front.py) */
 /* 도트판 각성 컷 그림(같은 3D 공간, 의자가 레일을 따라 앞으로). 좌표는 800×450 = 렌더 640×360 × 1.25. 빨간 불은 CAM 00 돔(끝 벽 왼쪽 위) — 다가갈수록 화면 위로 올라간다 */
 const WAKE_IMG_PX={/* 혼합판(손은 원화 각성 컷의 손 자세를 참고). 번호표·돔 자리는 그림에서 잰 값 */
@@ -6514,14 +6514,14 @@ Object.assign(IMG_SLOTS,{'bg_2-1_closing':{part:2,draw:()=>`${p2Sky('sk21')}
   <ellipse cx="160" cy="388" rx="90" ry="16" fill="#E27DA0" opacity=".55"/><rect x="110" y="300" width="80" height="70" fill="#E6DCCF"/><ellipse cx="150" cy="300" rx="38" ry="12" fill="#fff" stroke="#c9b3d6" stroke-width="2"/><path d="M175 312 Q190 340 180 370" stroke="#E27DA0" stroke-width="6" fill="none"/>
   <rect x="380" y="232" width="44" height="66" rx="4" fill="#8E9493"/><rect x="388" y="242" width="28" height="12" fill="#cfd6d4"/>
   <rect x="620" y="186" width="60" height="114" fill="#9a8f86"/><rect x="630" y="196" width="40" height="104" fill="#5f5a55"/>`}});
-Object.assign(HOTSPOTS,{'bg_2-1_closing':{sp0:[86,167,78,92],sp1:[328,79,78,92],sp2:[619,0,78,72],sp3:[878,171,78,92],sp4:[1157,79,78,92],board:[642,438,183,158],candy:[58,560,300,160],sky:[733,0,350,180],door:[1104,396,82,208],vis:[800,400,210,250]}/* img/bg_2-1_closing.png 기준(위 45px만 잘림) */});
+Object.assign(HOTSPOTS,{'bg_2-1_closing':{sp0:[86,167,78,92],sp1:[328,79,78,92],sp2:[619,0,78,72],sp3:[878,171,78,92],sp4:[1157,79,78,92],board:[642,438,183,158],candy:[58,560,300,160],sky:[733,0,350,180],door:[1104,396,82,208],vis:[826,445,190,190]}/* img/bg_2-1_closing.png 기준(위 45px만 잘림). 도트판도 같은 자리 */});
 const FRAG={0:['폐장','영업 중입니다'],1:['수취인은'],2:['17명'],3:['직원 통로로'],4:['이동해 주십시오']};
 const BC_OK=['수취인은','직원 통로로','이동해 주십시오'];
 
 /* ===================== 2-1 폐장 방송 ===================== */
 async function p2_1(loaded){showHud(true);musicTempo=1.6;musicStart();const K='bg_2-1_closing';const F=S.flags.frags=S.flags.frags||[];
   const draw=()=>{root.innerHTML=dreamScene(`${slotBG(K)}
-    <g pointer-events="none">${pxImg('ch_sewn1',522,392,125/165)}${pxImg('ch_sewn2',566,396,121/165,true,.9)}${pxImg('ch_sewn3',608,400,117/165,false,.8)}/* 그림 배경의 담장 앞 바닥에 선다 */</g>
+    <g pointer-events="none">${/* 안내판 오른쪽 담장 앞. 키는 건물 문보다 작게 */pxImg('ch_sewn1',540,389,100/165)}${pxImg('ch_sewn2',577,392,100/165,true,.94)}${pxImg('ch_sewn3',612,390,99/165,false,.88)}</g>
     ${[0,1,2,3,4].map(i=>`<g class="hs${i===2?' odd':''}" data-hs="sp${i}">${hz(K,'sp'+i)}${(S.flags.spHeard||[]).includes(i)?`<circle cx="${SPK_POS[i][0]+18}" cy="${SPK_POS[i][1]-14}" r="4" fill="#E8F0F0"/>`:''}</g>`).join('')}
     <g class="hs" data-hs="board">${hz(K,'board')}</g><g class="hs odd" data-hs="candy">${hz(K,'candy')}</g><g class="hs odd" data-hs="sky">${hz(K,'sky')}</g><g class="hs odd" data-hs="vis">${hz(K,'vis')}</g>
     ${S.flags.bcDone?`<g class="hs" data-hs="door">${hz(K,'door')}<rect x="694" y="251" width="44" height="124" fill="#E8F0F0" opacity=".45" pointer-events="none"/></g>`:''}
