@@ -6075,7 +6075,7 @@ const CAMS={'00':'대기실','01':'접수 로비','02':'컨베이어 창고','03
 const MON34=[[2,'01','img/reception.jpg',[0,0,1280,720]],[4,'02','img/bg_3-2_conveyor.png',[0,80,1536,864]],[5,'03','img/bg_3-2_conveyor.png',[450,560,600,465]],
  [6,'04','img/bg_3-2_conveyor.png',[800,60,400,310]],[7,'05','img/bg_3-2_conveyor.png',[300,370,660,510]],[8,'06','img/bg_3-3_breakroom.png',[0,80,1536,864]],
  [9,'07','img/bg_3-5_window.png',[0,80,1536,864]],[12,'08','img/bg_3-4_control.png',[0,80,1536,864]]];
-const MON34_PX={'01':'img/px/reception.png','02':'img/px/bg_3-2_hall.png','06':'img/px/bg_3-3_breakroom.png','07':'img/px/bg_3-5_window.png','08':'img/px/bg_3-4_control.png'};/* 카메라 전체 화면이 도트판(640×360)으로 있는 칸. ?bg=paint면 위 표의 원화 */
+const MON34_PX={'01':'img/px/reception.png','02':'img/px/bg_3-2_hall.png','03':'img/px/cam_03_pack.png','04':'img/px/cam_04_check.png','05':'img/px/cam_05_split.png','06':'img/px/bg_3-3_breakroom.png','07':'img/px/bg_3-5_window.png','08':'img/px/bg_3-4_control.png'};/* 카메라 전체 화면이 도트판(640×360)으로 있는 칸. ?bg=paint면 위 표의 원화 */
 function monWall34(){const COL=[[62,195],[212,347],[365,497],[515,652],[670,805],[822,960]],ROW=[[135,240],[260,367],[385,490]],k=.5208,oy=-41.67;/* 그림(1536×1024) 좌표 → 장면 SVG(800×450) */
   return `<defs><filter id="monCam" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".25 .55 .1 0 .06  .25 .6 .12 0 .08  .25 .55 .14 0 .08  0 0 0 1 0"/><feGaussianBlur stdDeviation=".35"/></filter></defs><g pointer-events="none">`+
   MON34.map(([m,id,src,[vx,vy,vw,vh]])=>{let iw=src.includes('reception')?1280:1536,ih=src.includes('reception')?720:1024;
