@@ -359,7 +359,6 @@ image[href*="img/ch_"],image[href*="img/cr_"]{image-rendering:pixelated}
 @keyframes pulse{50%{opacity:.6}}
 /* HUD 송장 */
 #hud{position:absolute;top:10px;left:10px;z-index:20;background:var(--label);width:236px;padding:10px 12px 12px;font-family:var(--mono);font-size:11px;color:#222;box-shadow:0 2px 6px #0003;display:none}
-#hud.low{top:352px}/* 3-4 관제실: 왼쪽 위 1번 모니터를 가리지 않게 모니터 벽 아래로 */
 #hud .row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #bbb;padding:5px 0}
 #hud .name{font-size:14px;font-weight:700}
 #hud .gauge{height:7px;background:#e3d6d6;margin-top:6px;position:relative}
@@ -5428,7 +5427,7 @@ function renderHud(){const h=$('#hud');
 /* 3-4 관제실에서만 송장을 끄고 켠다. 다른 장면으로 가면 버튼은 숨고 송장은 다시 보인다 */
 function hudTgl(use){const b=$('#bHud');b.style.display=use?'':'none';if(!use)return;const set=()=>{const off=!!S.flags.hudOff34;$('#hud').style.display=off?'none':'block';b.textContent=off?'송장 켜기':'송장 끄기'};
   b.onclick=()=>{S.flags.hudOff34=S.flags.hudOff34?0:1;set()};set()}
-function showHud(on,low){$('#hud').style.display=on?'block':'none';$('#hud').classList.toggle('low',!!low);hudTgl(on&&low);$('#hudBtns').style.display=on?'flex':'none';if(on)renderHud();noteBadge()}
+function showHud(on,tgl){/* tgl: 송장 끄기 버튼을 보인다(3-4 관제실: 송장이 1번 모니터를 가리므로 끄고 누른다) */$('#hud').style.display=on?'block':'none';hudTgl(on&&tgl);$('#hudBtns').style.display=on?'flex':'none';if(on)renderHud();noteBadge()}
 setInterval(()=>{try{if(S&&S.flags)noteBadge()}catch(e){}},1000);/* 장면이 다시 그려져도 「신규」 표시 유지 */
 
 /* ===================== 튜토리얼 ===================== */
