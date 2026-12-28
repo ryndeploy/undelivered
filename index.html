@@ -6104,8 +6104,8 @@ function pxDot(n,x,y,hd,unit=1,opt={}){const im=pxSpr(n),key=n+'|'+hd+'|'+(opt.f
   return `<rect x="${X+W*.15}" y="${Y+H-unit}" width="${W*.7}" height="${unit}" fill="#1c2123" opacity=".45"/><image href="${c.u}" x="${X}" y="${Y}" width="${W}" height="${H}" style="image-rendering:pixelated"${opt.op?` opacity="${opt.op}"`:''}/>`}
 if(BG_PX)['ch_mech','ch_obsleep'].forEach(pxSpr);
 /* 장면 배경 도트판(img/px/<장면 키>.png, 혼합 방식). 조사 칸은 Blender 3D 상자를 투영한 좌표(1280×720)로 바꾼다 */
-const PX_SLOT={'bg_2-1_closing':1,'bg_3-2_conveyor':'bg_3-2_hall',/* 값이 글자면 그 이름의 도트판을 쓴다 */'bg_3-3_breakroom':1,'bg_3-4_control':1};
-const PX_HOTSPOTS={'bg_3-3_breakroom':{wrapped:[912,213,290,412]},'bg_3-2_conveyor':{lever:[48,560,84,145],term:[918,462,118,132],split:[300,285,325,168],blocks:[1085,385,185,128],press:[992,245,172,195],stain:[345,566,105,38],back:[232,55,170,105],boxes:[560,150,235,130]}};/* 3-2는 img/px/bg_3-2_hall.png에서 잰 값(art/spaces/sort_hall/front.py) */
+const PX_SLOT={'bg_2-1_closing':1,'bg_2-2_corridor':1,'bg_3-2_conveyor':'bg_3-2_hall',/* 값이 글자면 그 이름의 도트판을 쓴다 */'bg_3-3_breakroom':1,'bg_3-4_control':1};
+const PX_HOTSPOTS={'bg_2-2_corridor':{stain:[240,615,820,70]},'bg_3-3_breakroom':{wrapped:[912,213,290,412]},'bg_3-2_conveyor':{lever:[48,560,84,145],term:[918,462,118,132],split:[300,285,325,168],blocks:[1085,385,185,128],press:[992,245,172,195],stain:[345,566,105,38],back:[232,55,170,105],boxes:[560,150,235,130]}};/* 3-2는 img/px/bg_3-2_hall.png에서 잰 값(art/spaces/sort_hall/front.py) */
 /* 도트판 각성 컷 그림(같은 3D 공간, 의자가 레일을 따라 앞으로). 좌표는 800×450 = 렌더 640×360 × 1.25. 빨간 불은 CAM 00 돔(끝 벽 왼쪽 위) — 다가갈수록 화면 위로 올라간다 */
 const WAKE_IMG_PX={/* 혼합판(손은 원화 각성 컷의 손 자세를 참고). 번호표·돔 자리는 그림에서 잰 값 */
  1:{src:'img/px/wake_px_1.png',tk:[414,384,14],cam:[433,121],hz:{w_ticket:[376,356,80,58]}},
@@ -6642,7 +6642,7 @@ async function p2_2(loaded){showHud(true);musicTempo=1.8;musicStart();const K='b
     if(k==='scale'){if(S.flags.scaleOk){await say('me','정비실 문 잠금은 이미 풀렸다.',{name:'나'});hideDlg();return}const ok=await scalePuzzle();if(ok)await startChase();draw()}
     if(k==='boxes'){await inspectOdd('odd_label','상자 라벨: 「취급 주의: 아직 따뜻함」 「상하 반전 금지: 내용물 표정 손상」. 상자 틈에서 떨어지는 액체가 회전목마 음악 박자와 같다.','2-2 직원 통로 상자')}
     if(k==='roller'){await say('me','벽 너머로 컨베이어가 겹쳐 보인다. 놀이공원 담 안쪽에 이런 게 있을 리 없는데.',{name:'나'});await inspectOdd('odd_roller','벽 뒤 컨베이어 롤러에 머리카락이 엉켜 있다. 색도 길이도 제각각, 열 몇 종류.','2-2 벽 뒤 컨베이어')}
-    if(k==='stain'){await inspectOdd('odd_stain','바닥에 갈색 얼룩이 일정한 간격으로 반복된다. 상자 하나 크기만큼씩.','2-2 통로 바닥')}
+    if(k==='stain'){await inspectOdd('odd_stain','핏자국이 문 쪽으로 끌려 있다. 멈췄던 자리마다 상자 하나 크기만큼 고여 있다.','2-2 통로 바닥')}
     if(k==='door'){if(!S.flags.scaleOk){await say('me','정비실 문. 잠금장치에 작은 저울이 붙어 있다. "표준 중량 21g".',{name:'나'});hideDlg()}else if(!S.flags.inWork){await startChase()}}
     if(k==='kid'){await say('kid',S.flags.mail18?'…그 우편 봤어? 나 아직 여기 있어.':'여기 무서워. 손 놓지 마.');hideDlg()}
   }finally{busy=false}};
