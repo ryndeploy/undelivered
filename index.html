@@ -6239,10 +6239,10 @@ async function p1_2(loaded){showHud(true);musicStart();
   const H=[{n:'맨 왼쪽 말',id:'dad',b:[0,188,58,110]},{n:'흰 말',id:'white',b:[78,168,118,135]},{n:'분홍 안장 말',b:[196,195,108,110]},{n:'눈 감은 말',id:'closed',b:[328,192,104,110]},{n:'빈 안장',id:'broken',b:[444,222,48,70]},{n:'오른쪽 끝 말',id:'short',b:[494,190,58,110]}];
   const ORDER=['white','short','closed','dad'];let seq=[],wrong=0,spin=null,stopped=!!S.flags.carouselDone;
   const horses=()=>H.map((h,i)=>{const [x,y,w,hh]=h.b;return `<g class="hs" data-horse="${i}"><rect class="hz" x="${x}" y="${y}" width="${w}" height="${hh}" rx="8"/>${seq.includes(h.id)?`<circle cx="${x+w/2}" cy="${y+4}" r="6" fill="#FF2B2B"/>`:''}</g>`}).join('');
-  const draw=()=>{root.innerHTML=`<div class="scene" id="game"><div id="stage"><svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice"><image href="img/${wrong>=3?'carousel_stare':'carousel'}.jpg" width="800" height="450" preserveAspectRatio="xMidYMid slice"/>
+  const draw=()=>{root.innerHTML=`<div class="scene" id="game"><div id="stage"><svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice"><image href="img/${BG_PX?'px/':''}${wrong>=3?'carousel_stare':'carousel'}.${BG_PX?'png':'jpg'}" width="800" height="450" preserveAspectRatio="xMidYMid slice"${BG_PX?' style="image-rendering:pixelated"':''}/>
     <g id="crowd"></g>
-    <g class="hs odd" data-hs="pole"><rect class="hz" x="272" y="252" width="44" height="52" rx="6"/></g>
     <g id="horses">${horses()}</g>
+    <g class="hs odd" data-hs="pole"><rect class="hz" x="284" y="260" width="32" height="42" rx="6"/></g>/* 손톱자국: 분홍 안장 말의 칸에 가리지 않게 말보다 위에 */
     <g class="hs" data-hs="mech" transform="translate(700,300)"><ellipse cx="0" cy="72" rx="34" ry="6" fill="#3b2f3f" opacity=".2"/>${pxImg('ch_mech',0,72,195*.9/160)}</g>
 
     ${kidSVG(110,370,S.flags.lookUp,1.25)}/* 정비원(발 y372, 1cm=1.1)보다 앞이라 조금 크게 */
@@ -8590,7 +8590,7 @@ const SCENES={account:accountPage,desktop,news,opening,title,mail:()=>{go('newta
 
 /* ===================== 시작 ===================== */
 const PRE={};['title','room'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.jpg'});['outside'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.jpg'});
-setTimeout(()=>{['reception','plaza','carousel','wake','lobby_front','lobby','wheel','carousel_stare'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.jpg'});if(BG_PX){PRE.receptionPx=new Image();PRE.receptionPx.src='img/px/reception.png'}PRE.mom=new Image();PRE.mom.src='img/cr_mom.png';PRE.back=new Image();PRE.back.src='img/cr_back.png';['cr_hood','cr_girl','cr_man1','cr_man2','cr_man3','ch_balloon','ch_kid','ch_kid_lookup','ch_kid_hand','ch_kid_crouch','ch_kid_back','ch_kid_point','ch_mech','cr_office','cr_grandma','cr_candy','cr_student','ch_sewn1','ch_sewn2','ch_sewn3','ch_kidsit1','ch_kidsit2','ch_kidsit3','ch_obsleep','ch_wrapped','ch_wrapped5','carousel_stare'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.png'})},400);
+setTimeout(()=>{['reception','plaza','carousel','wake','lobby_front','lobby','wheel','carousel_stare'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.jpg'});if(BG_PX)['reception','carousel','carousel_stare'].forEach(n=>{PRE[n+'Px']=new Image();PRE[n+'Px'].src='img/px/'+n+'.png'});PRE.mom=new Image();PRE.mom.src='img/cr_mom.png';PRE.back=new Image();PRE.back.src='img/cr_back.png';['cr_hood','cr_girl','cr_man1','cr_man2','cr_man3','ch_balloon','ch_kid','ch_kid_lookup','ch_kid_hand','ch_kid_crouch','ch_kid_back','ch_kid_point','ch_mech','cr_office','cr_grandma','cr_candy','cr_student','ch_sewn1','ch_sewn2','ch_sewn3','ch_kidsit1','ch_kidsit2','ch_kidsit3','ch_obsleep','ch_wrapped','ch_wrapped5','carousel_stare'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.png'})},400);
 /* 화면 맞춤: 게임 화면(1280×720)의 네 가장자리가 항상 기기 픽셀 경계에 오도록 맞춘다.
    예전에는 가운데 정렬 + 임의 소수 배율이라, 배율 1.25·1.5 등에서 가장자리가 픽셀 한가운데 걸려
    그 반쪽 픽셀에 장면 뒤 바탕색(크림)이 그림과 섞여 밝은 줄로 보였다.
