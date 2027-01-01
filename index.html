@@ -6377,6 +6377,7 @@ async function p1_3(loaded){showHud(true);musicStart();const K='bg_1-3_candy';
 
 /* 4컷 차이 찾기: 원본(처음 출력) ↔ 현재. 차이 5곳, 0017 얼굴은 나머지 4곳을 찾은 뒤에만 보인다. */
 const PHOTO_DIFF=[{id:'d1',c:[160,62],r:22,t:'1컷: 뒤쪽에 모르는 사람이 작게 서 있다'},{id:'d2',c:[335,110],r:18,t:'2컷: 솜사탕 색이 파랗다'},{id:'d3',c:[105,312],r:16,t:'3컷: 내 손등 도장이 바코드다'},{id:'d4',c:[165,300],r:28,t:'3컷: 그 사람이 내 어깨 바로 뒤에 있다'},{id:'d5',c:[280,285],r:30,t:'4컷: 얼굴이 포장 테이프로 감긴 사람. 매직으로 0017',last:1}];
+if(BG_PX)Object.entries({d1:[172,92,22],d2:[321,103,20],d3:[64,288,17],d4:[22,258,25],d5:[345,272,30]}).forEach(([id,[x,y,r]])=>{const d=PHOTO_DIFF.find(d=>d.id===id);d.c=[x,y];d.r=r});/* 도트판 사진(photo4_*.png)에서 달라진 자리 */
 function photoSVG(cur,found){const F=(i,inner)=>{const x=(i%2)*190+10,y=Math.floor(i/2)*190+10;return `<g transform="translate(${x},${y})"><rect width="180" height="180" fill="#F7D6C8"/><rect y="130" width="180" height="50" fill="#EBC3B5"/>${inner}</g>`};
   const me=(x,y)=>fig(x,y,110,'#8C6A9E',.9),kid=(x,y)=>fig(x,y,70,'#E8C547',.95);
   const st=k=>cur&&(k!=='d5'||PHOTO_DIFF.filter(d=>!d.last).every(d=>found.includes(d.id)));
@@ -6385,12 +6386,14 @@ function photoSVG(cur,found){const F=(i,inner)=>{const x=(i%2)*190+10,y=Math.flo
    +F(2,`${me(70,170)}${kid(125,170)}<rect x="88" y="108" width="14" height="9" fill="${st('d3')?'#fff':'#F7B2A5'}"/>${st('d3')?'<g stroke="#333" stroke-width="1">'+[0,3,5,8,10].map(d=>`<line x1="${90+d}" y1="109" x2="${90+d}" y2="116"/>`).join('')+'</g>':''}${st('d4')?fig(155,170,108,'#6E7270',.85):''}`)
    +F(3,`${me(70,170)}${kid(125,170)}${st('d5')?`<g>${fig(80,170,120,'#6E7270',.95)}<rect x="62" y="64" width="36" height="34" rx="6" fill="#B08A5B"/><g stroke="#8a6a44" stroke-width="2">${[70,78,86].map(y=>`<line x1="62" y1="${y}" x2="98" y2="${y-4}"/>`).join('')}</g><text x="80" y="88" text-anchor="middle" font-family="Nanum Gothic Coding" font-weight="700" font-size="11" fill="#1d1d1d">0017</text></g>`:''}`);
   s+=found.map(id=>{const d=PHOTO_DIFF.find(x=>x.id===id);return `<circle cx="${d.c[0]}" cy="${d.c[1]}" r="${d.r}" fill="none" stroke="#FF2B2B" stroke-width="3"/>`}).join('');
+  if(BG_PX){const f4=PHOTO_DIFF.filter(d=>!d.last).every(d=>found.includes(d.id));/* 도트판: 처음 출력 / 네 곳 / 테이프 얼굴까지, 같은 사진 세 장. 0017만 글자로 얹는다 */
+    s=`<image href="img/px/photo4_${!cur?0:f4?2:1}.png" width="390" height="390" style="image-rendering:pixelated"/>${cur&&f4?`<text x="345" y="276" text-anchor="middle" font-family="Nanum Gothic Coding" font-weight="700" font-size="9.5" fill="#2a1d14">0017</text>`:''}`+s.slice(s.lastIndexOf('</g>')+4)}
   return `<svg viewBox="0 0 390 390" style="width:100%;display:block;background:#fff">${s}</svg>`}
 function photoPuzzle(){return new Promise(res=>{let cur=true,zoom=1;const found=S.flags.photoFound=S.flags.photoFound||[];
   const render=()=>{const n=found.length,ok=n>=5;openModal(`<button class="close" data-x>✕</button><h2>4컷 사진 <small style="color:#888;font-weight:400">찾은 차이 ${n} / 5</small></h2>
    <p style="color:#666;margin:0 0 8px">${ok?'뒷면에 볼펜으로 눌러 쓴 글씨가 있다.':'방금 나온 사진이 조금씩 달라진다. 처음 나온 사진과 다른 곳을 눌러 표시하자.'}</p>
    <div class="row2" style="gap:6px;margin-bottom:8px"><button data-v="1" ${cur?'class="on"':''}>현재</button><button data-v="0" ${!cur?'class="on"':''}>처음 출력</button></div>
-   <div id="phWrap" style="width:70%;margin:0 auto;max-height:52vh;overflow:auto;border:1px solid #ddd"><div style="width:${zoom*100}%">${photoSVG(cur,found)}</div></div>
+   <div id="phWrap" style="width:80%;margin:0 auto;max-height:62vh;overflow:auto;border:1px solid #ddd"><div style="width:${zoom*100}%">${photoSVG(cur,found)}</div></div>
    ${ok?`<p style="text-align:center;font-family:var(--kid);font-size:20px;margin-top:10px">다음은 너야</p>`:''}
    <ul style="font-size:13px;color:#555;margin-top:8px">${found.map(id=>`<li>${PHOTO_DIFF.find(d=>d.id===id).t}</li>`).join('')}</ul>`,true);
    const sh=$('#sheet');sh.onclick=e=>{const t=e.target;if(t.dataset.x!==undefined){closeModal();res()}if(t.dataset.v){cur=t.dataset.v==='1';render()}if(t.dataset.z){zoom=+t.dataset.z;render()}};
@@ -8590,7 +8593,7 @@ const SCENES={account:accountPage,desktop,news,opening,title,mail:()=>{go('newta
 
 /* ===================== 시작 ===================== */
 const PRE={};['title','room'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.jpg'});['outside'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.jpg'});
-setTimeout(()=>{['reception','plaza','carousel','wake','lobby_front','lobby','wheel','carousel_stare'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.jpg'});if(BG_PX)['reception','carousel','carousel_stare','bg_1-3_candy','candy_hand'].forEach(n=>{PRE[n+'Px']=new Image();PRE[n+'Px'].src='img/px/'+n+'.png'});PRE.mom=new Image();PRE.mom.src='img/cr_mom.png';PRE.back=new Image();PRE.back.src='img/cr_back.png';['cr_hood','cr_girl','cr_man1','cr_man2','cr_man3','ch_balloon','ch_kid','ch_kid_lookup','ch_kid_hand','ch_kid_crouch','ch_kid_back','ch_kid_point','ch_mech','cr_office','cr_grandma','cr_candy','cr_student','ch_sewn1','ch_sewn2','ch_sewn3','ch_kidsit1','ch_kidsit2','ch_kidsit3','ch_obsleep','ch_wrapped','ch_wrapped5','carousel_stare'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.png'})},400);
+setTimeout(()=>{['reception','plaza','carousel','wake','lobby_front','lobby','wheel','carousel_stare'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.jpg'});if(BG_PX)['reception','carousel','carousel_stare','bg_1-3_candy','candy_hand','photo4_0','photo4_1','photo4_2'].forEach(n=>{PRE[n+'Px']=new Image();PRE[n+'Px'].src='img/px/'+n+'.png'});PRE.mom=new Image();PRE.mom.src='img/cr_mom.png';PRE.back=new Image();PRE.back.src='img/cr_back.png';['cr_hood','cr_girl','cr_man1','cr_man2','cr_man3','ch_balloon','ch_kid','ch_kid_lookup','ch_kid_hand','ch_kid_crouch','ch_kid_back','ch_kid_point','ch_mech','cr_office','cr_grandma','cr_candy','cr_student','ch_sewn1','ch_sewn2','ch_sewn3','ch_kidsit1','ch_kidsit2','ch_kidsit3','ch_obsleep','ch_wrapped','ch_wrapped5','carousel_stare'].forEach(n=>{PRE[n]=new Image();PRE[n].src='img/'+n+'.png'})},400);
 /* 화면 맞춤: 게임 화면(1280×720)의 네 가장자리가 항상 기기 픽셀 경계에 오도록 맞춘다.
    예전에는 가운데 정렬 + 임의 소수 배율이라, 배율 1.25·1.5 등에서 가장자리가 픽셀 한가운데 걸려
    그 반쪽 픽셀에 장면 뒤 바탕색(크림)이 그림과 섞여 밝은 줄로 보였다.
