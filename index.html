@@ -5660,16 +5660,16 @@ function go(scene,loaded){if(scene==='title'||scene==='opening'){const g=documen
   if(scene!=='title'&&scene!=='opening')autosave();
   (SCENES[scene]||SCENES.title)(loaded)}
 
-/* 지도 그림 파일(img/map_dabok_v2.png · map_dabok_blank_v2.png · map_sketch_v2.png, 1536×1024)이 있으면 코드 그림 대신 쓴다. v2 = 관람차를 입구 옆으로 옮겨 1-5 꼭대기 풍경과 맞춘 판 */
-['dabok','dabok_blank','sketch'].forEach(n=>{const im=new Image();im.onload=()=>{window['_map_'+n]=1};im.src='img/map_'+n+'_v2.png'});
+/* 지도 그림 파일(img/px/map_dabok.png · map_dabok_blank.png 768×512 도트, map_sketch.png 1536×1024 크레용)이 있으면 코드 그림 대신 쓴다. 놀이기구 자리는 세 장과 1-5 꼭대기 풍경이 모두 art/spaces/wheel/park.py 배치를 따른다 */
+['dabok','dabok_blank','sketch'].forEach(n=>{const im=new Image();im.onload=()=>{window['_map_'+n]=1};im.src='img/px/map_'+n+'.png'});
 function mapImgSVG(){const v=k=>S.visited.includes(k),cur=S.scene;
-  const Z=[{k:'p1_1',pl:'1-1',c:[200,830],pls:[[200,718,'입구 광장']],box:[60,600,290,270]},{k:'p1_2',pl:'1-2',c:[400,470],pls:[[415,553,'회전목마']],box:[210,270,340,330]},
-   {k:'p1_3',pl:'1-3',c:[800,770],pls:[[710,820,'솜사탕'],[905,820,'사진 부스']],box:[634,650,366,230]},{k:'p1_4',pl:'1-4',c:[1075,460],pls:[[1075,587,'거울의 집']],box:[890,330,360,290]},{k:'p1_5',pl:'1-5',c:[532,794],pls:[[535,962,'관람차']],box:[408,706,224,280]}];
+  const Z=[{k:'p1_1',pl:'1-1',c:[200,830],pls:[[201,714,'입구 광장',24]],box:[40,620,380,370]},{k:'p1_2',pl:'1-2',c:[410,470],pls:[[413,551,'회전목마']],box:[256,280,312,300]},
+   {k:'p1_3',pl:'1-3',c:[800,770],pls:[[710,820,'솜사탕'],[905,820,'사진 부스']],box:[634,650,366,230]},{k:'p1_4',pl:'1-4',c:[1075,460],pls:[[1075,587,'거울의 집']],box:[890,330,360,290]},{k:'p1_5',pl:'1-5',c:[1306,250],pls:[[1312,399,'관람차']],box:[1160,22,290,402]}];
   const odd=pl=>S.errorLog.filter(e=>(e.place||'').startsWith(pl)).length;
-  let g=`<svg class="mapsvg" viewBox="0 0 1536 1024" style="width:100%;display:block"><image href="img/map_dabok_v2.png" width="1536" height="1024"/>`;
+  let g=`<svg class="mapsvg" viewBox="0 0 1536 1024" style="width:100%;display:block"><image href="img/px/map_dabok.png" style="image-rendering:pixelated" width="1536" height="1024"/>`;
   Z.forEach(z=>{const on=v(z.k),here=cur===z.k,lock=!SCENES[z.k];
     if(!on)g+=`<rect x="${z.box[0]}" y="${z.box[1]}" width="${z.box[2]}" height="${z.box[3]}" rx="36" fill="#f3ecd8" opacity=".78" stroke="#b9aab0" stroke-width="3" stroke-dasharray="10 10"/>`;
-    z.pls.forEach(p=>g+=`<text x="${p[0]}" y="${p[1]+9}" text-anchor="middle" font-family="Gowun Batang" font-size="26" fill="${on?'#3b2f3f':'#9a9090'}">${on?p[2]:'?'}</text>`);
+    z.pls.forEach(p=>g+=`<text x="${p[0]}" y="${p[1]+9}" text-anchor="middle" font-family="Gowun Batang" font-size="${p[3]||26}" fill="${on?'#3b2f3f':'#9a9090'}">${on?p[2]:'?'}</text>`);
     if(lock)g+=`<g transform="translate(${z.c[0]},${z.c[1]}) rotate(-12)"><rect x="-70" y="-17" width="140" height="34" fill="#E8C547" opacity=".92"/><text y="8" text-anchor="middle" font-family="Nanum Gothic Coding" font-size="22" fill="#3b2f3f">점검 중</text></g>`;
     const n=odd(z.pl);for(let i=0;i<n;i++)g+=`<g transform="translate(${z.box[0]+z.box[2]-30-i*40},${z.box[1]+24})"><circle r="17" fill="#FF2B2B"/><text y="8" text-anchor="middle" font-size="22" fill="#fff" font-family="Nanum Gothic Coding">?</text></g>`;
     if(here)g+=`<g transform="translate(${z.c[0]-80},${z.c[1]-130}) rotate(-6)"><rect width="160" height="44" fill="#fff" stroke="#3b2f3f" stroke-width="2"/><rect x="8" y="9" width="32" height="26" fill="#3b2f3f"/><text x="50" y="30" font-family="Nanum Gothic Coding" font-size="19" fill="#3b2f3f">UND-0018</text></g>`});
@@ -6117,8 +6117,8 @@ function pxDot(n,x,y,hd,unit=1,opt={}){const im=pxSpr(n),key=n+'|'+hd+'|'+(opt.f
   return `<rect x="${X+W*.15}" y="${Y+H-unit}" width="${W*.7}" height="${unit}" fill="#1c2123" opacity=".45"/><image href="${c.u}" x="${X}" y="${Y}" width="${W}" height="${H}" style="image-rendering:pixelated"${opt.op?` opacity="${opt.op}"`:''}/>`}
 if(BG_PX)['ch_mech','ch_obsleep'].forEach(pxSpr);
 /* 장면 배경 도트판(img/px/<장면 키>.png, 혼합 방식). 조사 칸은 Blender 3D 상자를 투영한 좌표(1280×720)로 바꾼다 */
-const PX_SLOT={'bg_1-4_mirror':1,'bg_1-3_candy':1,'bg_2-3_tear':1,'bg_2-1_closing':1,'bg_2-2_corridor':1,'bg_2-2_workshop':1,'bg_3-2_conveyor':'bg_3-2_hall',/* 값이 글자면 그 이름의 도트판을 쓴다 */'bg_3-3_breakroom':1,'bg_3-4_control':1};
-const PX_HOTSPOTS={'bg_2-2_corridor':{stain:[240,615,820,70]},'bg_2-2_workshop':{tools:[184,84,398,208],kids:[250,303,652,146],list:[900,66,160,230],drain:[378,602,352,118],mirror:[606,142,84,146],walkie:[908,336,124,104],panel:[50,230,114,182],vest:[728,72,154,204]},'bg_3-3_breakroom':{wrapped:[912,213,290,412]},'bg_3-2_conveyor':{lever:[48,560,84,145],term:[918,462,118,132],split:[300,285,325,168],blocks:[1085,385,185,128],press:[992,245,172,195],stain:[345,566,105,38],back:[232,55,170,105],boxes:[560,150,235,130]}};/* 3-2는 img/px/bg_3-2_hall.png에서 잰 값(art/spaces/sort_hall/front.py) */
+const PX_SLOT={'bg_1-5_top_1':1,'bg_1-5_top_2':1,'bg_1-5_top_3':1,'bg_1-4_mirror':1,'bg_1-3_candy':1,'bg_2-3_tear':1,'bg_2-1_closing':1,'bg_2-2_corridor':1,'bg_2-2_workshop':1,'bg_3-2_conveyor':'bg_3-2_hall',/* 값이 글자면 그 이름의 도트판을 쓴다 */'bg_3-3_breakroom':1,'bg_3-4_control':1};
+const PX_HOTSPOTS={'bg_1-5_wheel':{coat:[610,12,90,90],shoes:[764,676,244,44],booth:[1010,430,270,236],gate:[536,514,210,196]},'bg_1-5_top_2':{c1:[640,484,82,84],c2:[470,446,104,78],c3:[744,300,58,84]}/* 회색 사진 부스·없던 창고·회색 입구 기둥 */,'bg_2-2_corridor':{stain:[240,615,820,70]},'bg_2-2_workshop':{tools:[184,84,398,208],kids:[250,303,652,146],list:[900,66,160,230],drain:[378,602,352,118],mirror:[606,142,84,146],walkie:[908,336,124,104],panel:[50,230,114,182],vest:[728,72,154,204]},'bg_3-3_breakroom':{wrapped:[912,213,290,412]},'bg_3-2_conveyor':{lever:[48,560,84,145],term:[918,462,118,132],split:[300,285,325,168],blocks:[1085,385,185,128],press:[992,245,172,195],stain:[345,566,105,38],back:[232,55,170,105],boxes:[560,150,235,130]}};/* 3-2는 img/px/bg_3-2_hall.png에서 잰 값(art/spaces/sort_hall/front.py) */
 /* 도트판 각성 컷 그림(같은 3D 공간, 의자가 레일을 따라 앞으로). 좌표는 800×450 = 렌더 640×360 × 1.25. 빨간 불은 CAM 00 돔(끝 벽 왼쪽 위) — 다가갈수록 화면 위로 올라간다 */
 const WAKE_IMG_PX={/* 혼합판(손은 원화 각성 컷의 손 자세를 참고). 번호표·돔 자리는 그림에서 잰 값 */
  1:{src:'img/px/wake_px_1.png',tk:[414,384,14],cam:[433,121],hz:{w_ticket:[376,356,80,58]}},
@@ -6461,13 +6461,13 @@ async function p1_4(loaded){showHud(true);musicStart();const K='bg_1-4_mirror';l
 
 /* ===================== 1-5 관람차 (2부 전환) ===================== */
 async function p1_5(loaded){showHud(true);musicStart();const K='bg_1-5_wheel';let round=S.flags.wheelRound||0;
-  const base=()=>{root.innerHTML=dreamScene(`<image href="img/wheel.jpg" width="800" height="450" preserveAspectRatio="xMidYMid slice"/>
+  const base=()=>{root.innerHTML=dreamScene(`${BG_PX?`<image href="img/px/wheel.png" width="800" height="450" style="image-rendering:pixelated"/>`:`<image href="img/wheel.jpg" width="800" height="450" preserveAspectRatio="xMidYMid slice"/>`}
     <path d="M360 446 Q400 430 440 446Z" fill="#cfe9f0" opacity="${.15+round*.15}"/>
     <g class="hs odd" data-hs="coat">${hz(K,'coat')}</g><g class="hs odd" data-hs="shoes">${hz(K,'shoes')}</g>
     <g class="hs" data-hs="booth">${hz(K,'booth')}</g><g class="hs" data-hs="gate">${hz(K,'gate')}</g>
     ${(S.flags.wheelPics||[]).length?`<g class="hs" data-hs="pics" transform="translate(28,28)"><rect x="-6" y="-6" width="52" height="40" rx="6" fill="${P1C.cream}" opacity=".85"/><rect x="0" y="0" width="18" height="14" fill="${P1C.sky1}"/><rect x="22" y="0" width="18" height="14" fill="#B9C4C2"/><rect x="0" y="16" width="40" height="12" fill="#CFE3D4"/></g>`:''}
     
-    ${kidSVG(250,360,false)}`);root.firstElementChild.insertAdjacentHTML('beforeend',`<button class="actbtn sbtn" data-hs="gate" style="left:47.5%;top:73%;--tone:#FFD59E">${S.flags.wheelDone?'다음으로 ▶':`관람차 타기 · ${Math.min(round,3)}/3`}</button>`);/* 관람차 입구 위 */root.querySelectorAll('[data-hs]').forEach(el=>el.onclick=()=>hs(el.dataset.hs))};
+    ${BG_PX?kidSVG(196,398,false,KID_U*.74):kidSVG(250,360,false)}`);root.firstElementChild.insertAdjacentHTML('beforeend',`<button class="actbtn sbtn" data-hs="gate" style="${BG_PX?'left:50%;top:87%;transform:translateX(-50%)':'left:47.5%;top:73%'};--tone:#FFD59E">${S.flags.wheelDone?'다음으로 ▶':`관람차 타기 · ${Math.min(round,3)}/3`}</button>`);/* 관람차 입구 위 */root.querySelectorAll('[data-hs]').forEach(el=>el.onclick=()=>hs(el.dataset.hs))};
   let busy=false;
   const hs=async k=>{if(busy){if(k==='gate')toast(document.getElementById('choices').style.display==='flex'?'먼저 선택을 끝내자.':'잠깐, 아직 진행 중이다.',1400);return}busy=true;try{
     if(k==='coat'){await inspectOdd('odd_coat','맨 꼭대기 곤돌라 문에 노란 우비가 걸려 있다. 어린 나가 입은 것과 같은 우비.','1-5 관람차 곤돌라')}
@@ -6483,11 +6483,11 @@ async function p1_5(loaded){showHud(true);musicStart();const K='bg_1-5_wheel';le
   const top=r=>new Promise(async res=>{const TK='bg_1-5_top_'+r,need=r===2?3:0;/* 2바퀴만 바뀐 곳 3곳 찾기. 3바퀴는 풍경 전체가 바뀌어 찾을 게 없다 */const got=S.flags['wheelGot'+r]=S.flags['wheelGot'+r]||[];
     const near=[0,90,140,190][r];
     const draw=()=>{root.innerHTML=dreamScene(`${slotBG(TK)}
-      <g opacity=".9"><rect x="${-60+near*.2}" y="${120-near*.1}" width="${40+near*.5}" height="${60+near*.5}" rx="8" fill="${P1C.lav}" opacity=".45"/>${Array.from({length:3},(_,i)=>`<circle cx="${-40+near*.2+i*(14+near*.12)}" cy="${135-near*.1}" r="${6+near*.03}" fill="${P1C.sky1}"/>`).join('')}</g>
+      ${BG_PX?'':`<g opacity=".9"><rect x="${-60+near*.2}" y="${120-near*.1}" width="${40+near*.5}" height="${60+near*.5}" rx="8" fill="${P1C.lav}" opacity=".45"/>${Array.from({length:3},(_,i)=>`<circle cx="${-40+near*.2+i*(14+near*.12)}" cy="${135-near*.1}" r="${6+near*.03}" fill="${P1C.sky1}"/>`).join('')}</g>`}
       ${r>1?`<rect x="0" y="${450-r*14}" width="800" height="${r*14}" fill="#dff2f5" opacity=".35"/>`:''}
       ${need?Object.keys(HOTSPOTS[TK]).map(id=>`<g class="hs" data-hs="${id}">${hz(TK,id)}${got.includes(id)?(()=>{const [x,y,w,h]=HOTSPOTS[TK][id];const cx=(x+w/2)/1.6,cy=(y+h/2)/1.6;return `<g pointer-events="none"><circle cx="${cx}" cy="${cy}" r="13" fill="#FFF4E6" stroke="#8C6A9E" stroke-width="2"/><path d="M${cx-6} ${cy} l4.5 4.5 l8 -9" fill="none" stroke="#5b4a5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`})():''}/* 찾은 곳: 체크 표시 */</g>`).join(''):''}
-      <rect x="0" y="0" width="800" height="450" fill="none" stroke="${P1C.cream}" stroke-width="22" rx="30" pointer-events="none"/>`)
-      +`<div style="position:absolute;right:18px;bottom:18px;display:flex;gap:8px;align-items:center"><span style="color:#fff;font:12px var(--mono);text-shadow:0 1px 2px #0006">${need?`바뀐 곳 ${got.length} / 3`:r===3?'전부 바뀌었다':'정상 풍경'}</span>${(!need||got.length>=3)?`<button class="actbtn" id="wDown" style="--tone:#FFD59E">${r<3?'내려간다':'…'}</button>`:''}</div>`;
+      ${BG_PX?'':`<rect x="0" y="0" width="800" height="450" fill="none" stroke="${P1C.cream}" stroke-width="22" rx="30" pointer-events="none"/>`}`)
+      +`<div style="position:absolute;right:18px;bottom:18px;display:flex;gap:8px;align-items:center"><span style="${BG_PX?'color:#5b4a5e;font:13px var(--mono)':'color:#fff;font:12px var(--mono);text-shadow:0 1px 2px #0006'}">${need?`바뀐 곳 ${got.length} / 3`:r===3?'전부 바뀌었다':'정상 풍경'}</span>${(!need||got.length>=3)?`<button class="actbtn" id="wDown" style="--tone:#FFD59E">${r<3?'내려간다':'…'}</button>`:''}</div>`;
       root.querySelectorAll('[data-hs]').forEach(el=>el.onclick=()=>pick(el.dataset.hs));const d=$('#wDown');if(d)d.onclick=()=>down()};
     let b=false;
     const pick=async id=>{if(b||got.includes(id))return;got.push(id);sfx('glitch');toast(['바뀐 곳을 찾았다','하나 더 찾았다','바뀐 곳 3곳을 모두 찾았다'][Math.min(got.length,3)-1]);draw();if(got.length>=3)await saved()};
@@ -6497,9 +6497,9 @@ async function p1_5(loaded){showHud(true);musicStart();const K='bg_1-5_wheel';le
     const down=async()=>{if(r===3&&!S.flags.wheelDone)return;closeModal();sfx('hum');res();base()};
     draw();b=true;
     await say('sys','잠시 대기해 주십시오. 수취인 상태: 안정.',{name:'방송'});
-    if(r===1)await say('me','꼭대기. 다복랜드가 한눈에 보인다. 회전목마, 솜사탕 노점, 거울의 집. …옆 곤돌라 사람들이 모두 같은 풍선을 들고 위를 보고 있다.',{name:'나'});
-    if(r===2)await say('me','풍경이… 다르다. 지붕 몇 개가 회색이다. 옆 곤돌라가 한 칸 가까워졌다. 발밑 배수구에서 투명하고 끈적한 게 차오른다.',{name:'나'});
-    if(r===3)await say('me','전부 회색이다. 놀이공원이 아니라… 무슨 건물의 배치도 같다. 옆 곤돌라 사람들이 바로 옆에 있다.',{name:'나'});
+    if(r===1)await say('me','꼭대기. 다복랜드가 한눈에 보인다. 회전목마, 솜사탕 노점, 거울의 집. 강 건너 도시까지 다 보이는데… 아무 소리도 들리지 않는다.',{name:'나'});
+    if(r===2)await say('me','풍경이… 다르다. 몇 군데가 회색이다. 강 위의 배가 아까 그 자리에 그대로 멈춰 있다. 발밑 배수구에서 투명하고 끈적한 게 차오른다.',{name:'나'});
+    if(r===3)await say('me','전부 회색이다. 놀이공원이 아니라… 무슨 건물의 배치도 같다. 강도 도시도 없다. 입구와 시계만 그대로 서 있다.',{name:'나'});
     hideDlg();b=false;if(r===1||r===3){await saved()}});
   const finale=async()=>{if(S.flags.wheelDone)return;
     await retryLine(5,'관람차 꼭대기에서 소원 빌었잖아. 네가 빈 소원, 나 알아. 꼭대기에서 보면 회전목마가 제일 먼저 보이고, 그다음이 솜사탕, 그다음이 거울의 집이었어.','관람차','컨베이어',{place:'1-5 관람차'});
@@ -8289,7 +8289,7 @@ async function p3_3(loaded){showHud(true);musicStop();const K='bg_3-3_breakroom'
   draw();
   if(!loaded&&!S.flags.p33intro){S.flags.p33intro=1;await sleep(300);await say('me','휴게실. 커피 냄새와… 비닐 냄새. 의자마다 누가 앉아 있다.',{name:'나'});hideDlg()}}
 
-function sketchMap(){if(window._map_sketch&&S.flags.sketch)return `<div style="text-align:center;color:#5b4a5e;font-size:13px;margin-bottom:6px">지도가 하얗게 비었다. 은솔채의 스케치북을 펼친다.</div><img src="img/map_sketch_v2.png" style="width:100%;display:block;border:1px solid #ddd">`;if(window._map_dabok_blank&&!S.flags.sketch)return `<img src="img/map_dabok_blank_v2.png" style="width:100%;display:block;border:1px solid #ddd"><p style="text-align:center;color:#888">지도가 하얗게 비었다.</p>`;return S.flags.sketch?`<div style="text-align:center;color:#5b4a5e;font-size:13px;margin-bottom:6px">지도가 하얗게 비었다. 은솔채의 스케치북을 펼친다.</div><svg viewBox="0 0 600 340" style="width:100%;background:#fbfaf4;border:1px solid #ddd"><g fill="none" stroke="#555" stroke-width="1.6"><rect x="40" y="60" width="520" height="220"/><path d="M40 160 L560 160 M40 220 L420 220"/><rect x="420" y="20" width="140" height="40"/></g><g font-family="Nanum Gothic Coding" font-size="12" fill="#555"><text x="50" y="150">접수 로비</text><text x="200" y="150">컨베이어 (회전목마 자리)</text><text x="430" y="45">관제실</text><text x="430" y="150">검수실 (거울의 집 자리)</text><text x="60" y="212">휴게실</text><text x="440" y="250">수취 창구</text></g><g opacity=".6"><circle cx="300" cy="270" r="9" fill="#333"/><rect x="292" y="279" width="16" height="30" fill="#333"/></g><text x="320" y="300" font-size="11" fill="#888">← 내 뒷모습</text></svg>`:'<p style="color:#888;padding:30px 0;text-align:center">지도가 하얗게 비었다.</p>'}
+function sketchMap(){if(window._map_sketch&&S.flags.sketch)return `<div style="text-align:center;color:#5b4a5e;font-size:13px;margin-bottom:6px">지도가 하얗게 비었다. 은솔채의 스케치북을 펼친다.</div><img src="img/px/map_sketch.png" style="width:100%;display:block;border:1px solid #ddd">`;if(window._map_dabok_blank&&!S.flags.sketch)return `<img src="img/px/map_dabok_blank.png" style="width:100%;display:block;border:1px solid #ddd"><p style="text-align:center;color:#888">지도가 하얗게 비었다.</p>`;return S.flags.sketch?`<div style="text-align:center;color:#5b4a5e;font-size:13px;margin-bottom:6px">지도가 하얗게 비었다. 은솔채의 스케치북을 펼친다.</div><svg viewBox="0 0 600 340" style="width:100%;background:#fbfaf4;border:1px solid #ddd"><g fill="none" stroke="#555" stroke-width="1.6"><rect x="40" y="60" width="520" height="220"/><path d="M40 160 L560 160 M40 220 L420 220"/><rect x="420" y="20" width="140" height="40"/></g><g font-family="Nanum Gothic Coding" font-size="12" fill="#555"><text x="50" y="150">접수 로비</text><text x="200" y="150">컨베이어 (회전목마 자리)</text><text x="430" y="45">관제실</text><text x="430" y="150">검수실 (거울의 집 자리)</text><text x="60" y="212">휴게실</text><text x="440" y="250">수취 창구</text></g><g opacity=".6"><circle cx="300" cy="270" r="9" fill="#333"/><rect x="292" y="279" width="16" height="30" fill="#333"/></g><text x="320" y="300" font-size="11" fill="#888">← 내 뒷모습</text></svg>`:'<p style="color:#888;padding:30px 0;text-align:center">지도가 하얗게 비었다.</p>'}
 /* ===================== 마무리 ===================== */
 function endScene(){showHud(false);musicStop();unlockEnding('hold');
   root.innerHTML=`<div class="endcard"><div class="title-logo glitchy" style="font-size:clamp(26px,6vw,48px)">UNDELIVERED</div>
